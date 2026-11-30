@@ -6,30 +6,43 @@ import Toybox.Math;
 import Toybox.System;
 import Toybox.WatchUi;
 
-// ApexRing — Customizable radial bezel Garmin Watchface
-// Symmetric configurable top & bottom segmented progress bars, artifact-free vector digits,
-// polygon bezel ticks, Ukrainian & English localization, and AMOLED burn-in safe AOD.
+// ApexRing — Customizable radial bezel Garmin Watchface (v1.3.0)
+// Fully decoupled colors & bar styles, thin-label / bold-value typography,
+// precomputed bezel geometry for battery optimization, and AMOLED burn-in safe AOD.
 class ApexRingView extends WatchUi.WatchFace {
 
+    // Cached screen geometry (computed once in onLayout)
     private var _w as Number = 280;
     private var _h as Number = 280;
     private var _cx as Number = 140;
     private var _cy as Number = 140;
     private var _r as Float = 140.0;
+    private var _rText as Float = 123.0;
+    private var _rRing as Number = 103;
+    private var _ringPen as Number = 3;
+    private var _triGap as Number = 4;
+    private var _tickPolys as Array<Array<Graphics.Point2D> >?;
+
+    // Cached center vector fonts (thin for labels, bold for values)
+    private var _vCenterThin as Graphics.VectorFont?;
+    private var _vCenterBold as Graphics.VectorFont?;
+
     private var _awake as Boolean = true;
     private var _curved as ApexRingCurvedText;
 
-    // Configurable colors
+    // Fully decoupled colors
     private var _bgColor as Number = 0x000000;
     private var _hourColor as Number = 0xFFFFFF;
-    private var _accentColor as Number = 0xFF0000;
+    private var _minuteColor as Number = 0xFF0000;
+    private var _tickColor as Number = 0xFF0000;
     private var _ringTextColor as Number = 0xFFFFFF;
-    private var _centerTextColor as Number = 0xFFFFFF;
+    private var _centerTopColor as Number = 0xFFFFFF;
+    private var _centerBotColor as Number = 0xFFFFFF;
     private var _gauge1Color as Number = 0xAAFF55;
     private var _gauge2Color as Number = 0x00AAFF;
     private var _dimRingColor as Number = 0x555555;
 
-    // Configurable options & slots
+    // General options & data slots
     private var _leadingZero as Boolean = true;
     private var _pressureUnit as Number = 0;
     private var _dialLang as Number = 0; // 0=Auto, 1=EN, 2=UK
@@ -37,12 +50,13 @@ class ApexRingView extends WatchUi.WatchFace {
     private var _centerTop as Number = 8;
     private var _centerBot as Number = 7;
 
-    // Symmetric configurable progress bars (top & bottom)
+    // Fully decoupled top & bottom progress bars
     private var _gauge1 as Number = 0;
     private var _topBarSegs as Number = 5;
+    private var _topBarStyle as Number = 0;
     private var _gauge2 as Number = 1;
     private var _botBarSegs as Number = 5;
-    private var _barStyle as Number = 0; // 0=Fill segments + arrow, 1=Single active segment + arrow
+    private var _botBarStyle as Number = 0;
 
     // 6 bezel tick angles (degrees: 90=12h, 30=2h, 330=4h, 270=6h, 210=8h, 150=10h)
     private const TICK_ANGLES = [90, 30, 330, 270, 210, 150];
@@ -66,18 +80,21 @@ class ApexRingView extends WatchUi.WatchFace {
     function loadSettings() as Void {
         _bgColor = getPropNum("BgColor", 0x000000);
         _hourColor = getPropNum("HourColor", 0xFFFFFF);
-        _accentColor = getPropNum("AccentColor", 0xFF0000);
+        _minuteColor = getPropNum("MinuteColor", 0xFF0000);
+        _tickColor = getPropNum("TickColor", 0xFF0000);
         _ringTextColor = getPropNum("RingTextColor", 0xFFFFFF);
-        _centerTextColor = getPropNum("CenterTextColor", 0xFFFFFF);
+        _centerTopColor = getPropNum("CenterTopColor", 0xFFFFFF);
+        _centerBotColor = getPropNum("CenterBotColor", 0xFFFFFF);
         _gauge1Color = getPropNum("Gauge1Color", 0xAAFF55);
         _gauge2Color = getPropNum("Gauge2Color", 0x00AAFF);
+        _dimRingColor = getPropNum("DimRingColor", 0x555555);
 
         var fallbackFg = (_bgColor == 0xFFFFFF) ? 0x000000 : 0xFFFFFF;
         if (_hourColor == _bgColor) { _hourColor = fallbackFg; }
-        if (_accentColor == _bgColor) { _accentColor = 0xFF0000; }
+        if (_minuteColor == _bgColor) { _minuteColor = 0xFF0000; }
         if (_ringTextColor == _bgColor) { _ringTextColor = fallbackFg; }
-        if (_centerTextColor == _bgColor) { _centerTextColor = fallbackFg; }
-        _dimRingColor = (_bgColor == 0xFFFFFF) ? 0xAAAAAA : 0x555555;
+        if (_centerTopColor == _bgColor) { _centerTopColor = fallbackFg; }
+        if (_centerBotColor == _bgColor) { _centerBotColor = fallbackFg; }
 
         _leadingZero = getPropBool("LeadingZero", true);
         _pressureUnit = getPropNum("PressureUnit", 0);
@@ -95,9 +112,10 @@ class ApexRingView extends WatchUi.WatchFace {
 
         _gauge1 = getPropNum("Gauge1", 0);
         _topBarSegs = clampSegs(getPropNum("TopBarSegs", 5));
+        _topBarStyle = getPropNum("TopBarStyle", 0);
         _gauge2 = getPropNum("Gauge2", 1);
         _botBarSegs = clampSegs(getPropNum("BotBarSegs", 5));
-        _barStyle = getPropNum("BarStyle", 0);
+        _botBarStyle = getPropNum("BotBarStyle", 0);
     }
 
     private function clampSegs(n as Number) as Number {
@@ -137,7 +155,60 @@ class ApexRingView extends WatchUi.WatchFace {
         _cx = _w / 2;
         _cy = _h / 2;
         _r = ((_w < _h) ? _w : _h) / 2.0;
+        _rText = _r * 0.878;
+        _rRing = (_r * 0.735 + 0.5).toNumber();
+        _ringPen = ((_r * 0.024) + 0.5).toNumber();
+        if (_ringPen < 2) { _ringPen = 2; }
+        _triGap = ((_r * 0.032) + 0.5).toNumber();
+        if (_triGap < 3) { _triGap = 3; }
+
+        // Precompute the 6 radial bezel tick polygons once
+        var r0 = _r * 0.84;
+        var r1 = _r * 0.995;
+        var halfW = _r * 0.017;
+        if (halfW < 1.5) { halfW = 1.5; }
+        var nTicks = TICK_ANGLES.size();
+        var polys = new Array<Array<Graphics.Point2D> >[nTicks];
+        for (var i = 0; i < nTicks; i++) {
+            var rad = (TICK_ANGLES[i] as Number) * Math.PI / 180.0;
+            var c = Math.cos(rad);
+            var s = Math.sin(rad);
+            var px = s * halfW;
+            var py = c * halfW;
+            var x0 = _cx + r0 * c;
+            var y0 = _cy - r0 * s;
+            var x1 = _cx + r1 * c;
+            var y1 = _cy - r1 * s;
+            polys[i] = [
+                [(x0 - px + 0.5).toNumber(), (y0 - py + 0.5).toNumber()],
+                [(x0 + px + 0.5).toNumber(), (y0 + py + 0.5).toNumber()],
+                [(x1 + px + 0.5).toNumber(), (y1 + py + 0.5).toNumber()],
+                [(x1 - px + 0.5).toNumber(), (y1 - py + 0.5).toNumber()]
+            ] as Array<Graphics.Point2D>;
+        }
+        _tickPolys = polys;
+
+        // Init curved & center vector fonts (thin for labels, bold for values)
         _curved.initFont(_w);
+        _vCenterThin = null;
+        _vCenterBold = null;
+        if (Graphics has :getVectorFont) {
+            var szC = ((_w * 0.056) + 0.5).toNumber();
+            if (szC < 14) { szC = 14; }
+            try {
+                _vCenterThin = Graphics.getVectorFont({
+                    :face => ["RobotoCondensedRegular", "RobotoRegular", "Swiss721Regular"],
+                    :size => szC
+                });
+                _vCenterBold = Graphics.getVectorFont({
+                    :face => ["RobotoCondensedBold", "RobotoBold", "BionicBold"],
+                    :size => szC + 1
+                });
+            } catch (e) {
+                _vCenterThin = null;
+                _vCenterBold = null;
+            }
+        }
     }
 
     function onUpdate(dc as Graphics.Dc) as Void {
@@ -154,18 +225,17 @@ class ApexRingView extends WatchUi.WatchFace {
         }
         var min = clock.min;
 
-        // AMOLED Burn-In Safe Always-On Display (low pixel-on ratio, periodic shift)
+        // AMOLED Burn-In Safe Always-On Display
         if (!_awake && settings has :requiresBurnInProtection && settings.requiresBurnInProtection) {
             dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
             dc.clear();
             var shift = (min % 5) - 2;
             var aodHrCol = (_hourColor == 0x000000) ? Graphics.COLOR_WHITE : _hourColor;
-            var aodMinCol = (_accentColor == 0x000000) ? Graphics.COLOR_RED : _accentColor;
+            var aodMinCol = (_minuteColor == 0x000000) ? Graphics.COLOR_RED : _minuteColor;
             drawTimeDigits(dc, hour, min, _cx + shift, _cy + shift, aodHrCol, aodMinCol, Graphics.COLOR_BLACK, true);
             return;
         }
 
-        // Normal active / MIP render
         dc.setColor(_hourColor, _bgColor);
         dc.clear();
 
@@ -173,91 +243,60 @@ class ApexRingView extends WatchUi.WatchFace {
         var stats = System.getSystemStats();
         var isUk = isUkrainian(settings);
 
-        // 1. Six crisp polygon radial bezel ticks (flat radial ends, zero cap artifacts)
-        drawBezelTicks(dc);
+        // 1. Six precomputed polygon radial bezel ticks
+        if (_tickPolys != null) {
+            dc.setColor(_tickColor, Graphics.COLOR_TRANSPARENT);
+            var polys = _tickPolys as Array<Array<Graphics.Point2D> >;
+            for (var t = 0; t < polys.size(); t++) {
+                dc.fillPolygon(polys[t]);
+            }
+        }
 
-        // 2. Six outer curved text data fields
-        var rText = _r * 0.878;
+        // 2. Six outer curved text fields (THIN label + BOLD value)
         dc.setColor(_ringTextColor, Graphics.COLOR_TRANSPARENT);
         for (var i = 0; i < 6; i++) {
             var fId = _outerSlots[i] as Number;
             if (fId == 21) { continue; }
-            var txt = ApexRingData.getFieldString(fId, act, stats, settings, _pressureUnit, isUk);
-            if (txt.length() > 0) {
-                var cfg = SECTOR_CFG[i] as Array<Number>;
-                _curved.drawArcText(dc, txt, _cx, _cy, rText, (cfg[0] as Number).toFloat(), (cfg[1] as Number) == 1, _w);
-            }
+            var pair = ApexRingData.getFieldPair(fId, act, stats, settings, _pressureUnit, isUk);
+            var cfg = SECTOR_CFG[i] as Array<Number>;
+            _curved.drawArcPair(
+                dc, pair[0] as String, pair[1] as String,
+                _cx, _cy, _rText, (cfg[0] as Number).toFloat(), (cfg[1] as Number) == 1, _w
+            );
         }
 
-        // 3. Symmetric Top & Bottom Segmented Progress Bars (both 144 deg span, identical geometry)
+        // 3. Symmetric Top & Bottom Segmented Progress Bars (each independently configured)
         var g1Ratio = ApexRingData.getGaugeRatio(_gauge1, act, stats);
         var g2Ratio = ApexRingData.getGaugeRatio(_gauge2, act, stats);
-        // Top bar: left-to-right from 162 deg to 18 deg (symmetric around 90 deg = 12h)
-        drawProgressBar(dc, 162.0, 18.0, _topBarSegs, g1Ratio, _gauge1Color);
-        // Bottom bar: left-to-right from 198 deg to 342 deg (symmetric around 270 deg = 6h)
-        drawProgressBar(dc, 198.0, 342.0, _botBarSegs, g2Ratio, _gauge2Color);
+        drawProgressBar(dc, 162.0, 18.0, _topBarSegs, g1Ratio, _gauge1Color, _topBarStyle);
+        drawProgressBar(dc, 198.0, 342.0, _botBarSegs, g2Ratio, _gauge2Color, _botBarStyle);
 
-        // 4. Center Top data field (e.g. PRODUCTIVE / ПРОДУКТИВНО)
+        // 4. Center Top data field (independent color, THIN label + BOLD value)
         if (_centerTop != 21) {
-            drawCenterField(dc, _centerTop, act, stats, settings, (_cy - _r * 0.43).toNumber(), false, isUk);
+            drawCenterField(dc, _centerTop, act, stats, settings, (_cy - _r * 0.43).toNumber(), _centerTopColor, isUk);
         }
 
-        // 5. Giant Center Time (Hours SOLID, Minutes OUTLINED)
-        drawTimeDigits(dc, hour, min, _cx, _cy, _hourColor, _accentColor, _bgColor, false);
+        // 5. Giant Center Time (independent Hour & Minute colors)
+        drawTimeDigits(dc, hour, min, _cx, _cy, _hourColor, _minuteColor, _bgColor, false);
 
-        // 6. Center Bottom data field (e.g. VO2 MAX 55 / VO2 МАКС 55)
+        // 6. Center Bottom data field (independent color, THIN label + BOLD value)
         if (_centerBot != 21) {
-            drawCenterField(dc, _centerBot, act, stats, settings, (_cy + _r * 0.43).toNumber(), true, isUk);
+            drawCenterField(dc, _centerBot, act, stats, settings, (_cy + _r * 0.43).toNumber(), _centerBotColor, isUk);
         }
     }
 
-    // Draws 6 radial bezel ticks as rotated filled rectangles (clean ends on all angles)
-    private function drawBezelTicks(dc as Graphics.Dc) as Void {
-        var r0 = _r * 0.84;
-        var r1 = _r * 0.995;
-        var halfW = _r * 0.017;
-        if (halfW < 1.5) { halfW = 1.5; }
-
-        dc.setColor(_accentColor, Graphics.COLOR_TRANSPARENT);
-        for (var i = 0; i < TICK_ANGLES.size(); i++) {
-            var rad = (TICK_ANGLES[i] as Number) * Math.PI / 180.0;
-            var c = Math.cos(rad);
-            var s = Math.sin(rad);
-            // Perpendicular unit vector in screen coords: (s, c)
-            var px = s * halfW;
-            var py = c * halfW;
-
-            var x0 = _cx + r0 * c;
-            var y0 = _cy - r0 * s;
-            var x1 = _cx + r1 * c;
-            var y1 = _cy - r1 * s;
-
-            var poly = [
-                [(x0 - px + 0.5).toNumber(), (y0 - py + 0.5).toNumber()],
-                [(x0 + px + 0.5).toNumber(), (y0 + py + 0.5).toNumber()],
-                [(x1 + px + 0.5).toNumber(), (y1 + py + 0.5).toNumber()],
-                [(x1 - px + 0.5).toNumber(), (y1 - py + 0.5).toNumber()]
-            ] as Array<Graphics.Point2D>;
-            dc.fillPolygon(poly);
-        }
-    }
-
-    // Symmetric segmented arc progress bar used for BOTH top and bottom arcs.
-    // startDeg -> endDeg goes left-to-right (top: 162->18, bottom: 198->342).
     private function drawProgressBar(
         dc as Graphics.Dc,
         startDeg as Float,
         endDeg as Float,
         segCount as Number,
         ratio as Float,
-        activeColor as Number
+        activeColor as Number,
+        barStyle as Number
     ) as Void {
-        var rRing = (_r * 0.735 + 0.5).toNumber();
-        var penW = ((_r * 0.024) + 0.5).toNumber();
-        if (penW < 2) { penW = 2; }
-        dc.setPenWidth(penW);
+        dc.setPenWidth(_ringPen);
 
-        var totalSpan = endDeg - startDeg; // -144 for top, +144 for bottom
+        var totalSpan = endDeg - startDeg;
         var absSpan = (totalSpan < 0.0) ? -totalSpan : totalSpan;
         var sign = (totalSpan < 0.0) ? -1.0 : 1.0;
 
@@ -265,7 +304,6 @@ class ApexRingView extends WatchUi.WatchFace {
         var segSpan = (absSpan - (segCount - 1) * gapDeg) / segCount.toFloat();
         if (segSpan < 3.0) { segSpan = 3.0; }
 
-        // Determine active segment index (0 .. segCount-1) when ratio >= 0
         var activeIdx = -1;
         if (ratio >= 0.0) {
             activeIdx = (ratio * segCount.toFloat()).toNumber();
@@ -281,26 +319,21 @@ class ApexRingView extends WatchUi.WatchFace {
 
             var isLit = false;
             if (ratio >= 0.0) {
-                if (_barStyle == 0) {
-                    // Fill segments left-to-right up to current value
+                if (barStyle == 0) {
                     if (ratio > 0.0 && i <= activeIdx) { isLit = true; }
                 } else {
-                    // Single active segment highlight (classic look)
                     if (i == activeIdx) { isLit = true; }
                 }
             }
 
             dc.setColor(isLit ? activeColor : _dimRingColor, Graphics.COLOR_TRANSPARENT);
-            dc.drawArc(_cx, _cy, rRing, Graphics.ARC_COUNTER_CLOCKWISE, (aMin + 0.5).toNumber(), (aMax + 0.5).toNumber());
+            dc.drawArc(_cx, _cy, _rRing, Graphics.ARC_COUNTER_CLOCKWISE, (aMin + 0.5).toNumber(), (aMax + 0.5).toNumber());
         }
         dc.setPenWidth(1);
 
-        // Draw crisp inward-pointing triangle indicator at the exact progress angle
         if (ratio >= 0.0) {
             var ptrDeg = startDeg + totalSpan * ratio;
-            var triGap = ((_r * 0.032) + 0.5).toNumber();
-            if (triGap < 3) { triGap = 3; }
-            drawInwardTriangle(dc, ptrDeg, rRing - penW / 2 - triGap, activeColor);
+            drawInwardTriangle(dc, ptrDeg, _rRing - _ringPen / 2 - _triGap, activeColor);
         }
     }
 
@@ -379,7 +412,7 @@ class ApexRingView extends WatchUi.WatchFace {
         stats as System.Stats,
         settings as System.DeviceSettings,
         yCenter as Number,
-        boldValue as Boolean,
+        color as Number,
         isUk as Boolean
     ) as Void {
         var pair = ApexRingData.getFieldPair(fieldId, act, stats, settings, _pressureUnit, isUk);
@@ -387,16 +420,14 @@ class ApexRingView extends WatchUi.WatchFace {
         var val = pair[1] as String;
         if (lbl.length() == 0 && val.length() == 0) { return; }
 
-        var fontLbl = Graphics.FONT_XTINY;
-        var fontVal = boldValue ? Graphics.FONT_TINY : fontLbl;
+        var fontLbl = (_vCenterThin != null) ? (_vCenterThin as Graphics.FontType) : Graphics.FONT_XTINY;
+        var fontVal = (_vCenterBold != null) ? (_vCenterBold as Graphics.FontType) : Graphics.FONT_TINY;
 
-        dc.setColor(_centerTextColor, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
         if (val.length() == 0) {
             dc.drawText(_cx, yCenter, fontLbl, lbl, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
         } else if (lbl.length() == 0) {
             dc.drawText(_cx, yCenter, fontVal, val, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
-        } else if (!boldValue) {
-            dc.drawText(_cx, yCenter, fontLbl, lbl + " " + val, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
         } else {
             var lblSpace = lbl + " ";
             var wLbl = dc.getTextWidthInPixels(lblSpace, fontLbl);

@@ -4,11 +4,14 @@
     <!-- Назви налаштувань -->
     <string id="SetBgColor">Колір фону</string>
     <string id="SetHourColor">Колір годин (залиті)</string>
-    <string id="SetAccentColor">Колір хвилин і поділок</string>
+    <string id="SetMinuteColor">Колір хвилин (контурні)</string>
+    <string id="SetTickColor">Колір поділок безеля</string>
     <string id="SetRingTextColor">Колір тексту по колу</string>
-    <string id="SetCenterTextColor">Колір центрального тексту</string>
+    <string id="SetCenterTopColor">Колір верхнього центрального поля</string>
+    <string id="SetCenterBotColor">Колір нижнього центрального поля</string>
     <string id="SetGauge1Color">Колір верхнього прогрес-бару</string>
     <string id="SetGauge2Color">Колір нижнього прогрес-бару</string>
+    <string id="SetDimRingColor">Колір неактивних сегментів</string>
     <string id="SetLeadingZero">Ведучий нуль для годин</string>
     <string id="SetPressureUnit">Одиниці тиску</string>
     <string id="SetDialLang">Мова циферблата</string>
@@ -27,9 +30,10 @@
 
     <string id="SetGauge1">Верхній прогрес-бар (дані)</string>
     <string id="SetTopBarSegs">Верхній прогрес-бар: сегменти</string>
+    <string id="SetTopBarStyle">Верхній прогрес-бар: стиль</string>
     <string id="SetGauge2">Нижній прогрес-бар (дані)</string>
     <string id="SetBotBarSegs">Нижній прогрес-бар: сегменти</string>
-    <string id="SetBarStyle">Стиль прогрес-барів</string>
+    <string id="SetBotBarStyle">Нижній прогрес-бар: стиль</string>
     <string id="BarStyleFill">Заповнення сегментів + стрілка</string>
     <string id="BarStyleSingle">Акцент одного сегмента + стрілка</string>
     <string id="Seg3">3 сегменти</string>

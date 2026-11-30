@@ -25,7 +25,7 @@
         </settingConfig>
     </setting>
 
-    <setting propertyKey="@Properties.AccentColor" title="@Strings.SetAccentColor">
+    <setting propertyKey="@Properties.MinuteColor" title="@Strings.SetMinuteColor">
         <settingConfig type="list">
             <listEntry value="16711680">@Strings.ColRed</listEntry>
             <listEntry value="16711765">@Strings.ColCrimson</listEntry>
@@ -39,6 +39,25 @@
             <listEntry value="16733610">@Strings.ColPink</listEntry>
             <listEntry value="16777215">@Strings.ColWhite</listEntry>
             <listEntry value="11184810">@Strings.ColSilver</listEntry>
+            <listEntry value="0">@Strings.ColBlack</listEntry>
+        </settingConfig>
+    </setting>
+
+    <setting propertyKey="@Properties.TickColor" title="@Strings.SetTickColor">
+        <settingConfig type="list">
+            <listEntry value="16711680">@Strings.ColRed</listEntry>
+            <listEntry value="16711765">@Strings.ColCrimson</listEntry>
+            <listEntry value="16733440">@Strings.ColOrange</listEntry>
+            <listEntry value="16776960">@Strings.ColYellow</listEntry>
+            <listEntry value="11206485">@Strings.ColLime</listEntry>
+            <listEntry value="65280">@Strings.ColGreen</listEntry>
+            <listEntry value="43775">@Strings.ColCyan</listEntry>
+            <listEntry value="22015">@Strings.ColBlue</listEntry>
+            <listEntry value="11163135">@Strings.ColPurple</listEntry>
+            <listEntry value="16733610">@Strings.ColPink</listEntry>
+            <listEntry value="16777215">@Strings.ColWhite</listEntry>
+            <listEntry value="11184810">@Strings.ColSilver</listEntry>
+            <listEntry value="5592405">@Strings.ColDkGray</listEntry>
         </settingConfig>
     </setting>
 
@@ -55,7 +74,20 @@
         </settingConfig>
     </setting>
 
-    <setting propertyKey="@Properties.CenterTextColor" title="@Strings.SetCenterTextColor">
+    <setting propertyKey="@Properties.CenterTopColor" title="@Strings.SetCenterTopColor">
+        <settingConfig type="list">
+            <listEntry value="16777215">@Strings.ColWhite</listEntry>
+            <listEntry value="11184810">@Strings.ColSilver</listEntry>
+            <listEntry value="43775">@Strings.ColCyan</listEntry>
+            <listEntry value="11206485">@Strings.ColLime</listEntry>
+            <listEntry value="16733440">@Strings.ColOrange</listEntry>
+            <listEntry value="16776960">@Strings.ColYellow</listEntry>
+            <listEntry value="16711680">@Strings.ColRed</listEntry>
+            <listEntry value="0">@Strings.ColBlack</listEntry>
+        </settingConfig>
+    </setting>
+
+    <setting propertyKey="@Properties.CenterBotColor" title="@Strings.SetCenterBotColor">
         <settingConfig type="list">
             <listEntry value="16777215">@Strings.ColWhite</listEntry>
             <listEntry value="11184810">@Strings.ColSilver</listEntry>
@@ -76,6 +108,7 @@
             <listEntry value="16711680">@Strings.ColRed</listEntry>
             <listEntry value="16733440">@Strings.ColOrange</listEntry>
             <listEntry value="16776960">@Strings.ColYellow</listEntry>
+            <listEntry value="16733610">@Strings.ColPink</listEntry>
             <listEntry value="16777215">@Strings.ColWhite</listEntry>
         </settingConfig>
     </setting>
@@ -90,6 +123,15 @@
             <listEntry value="16776960">@Strings.ColYellow</listEntry>
             <listEntry value="16733610">@Strings.ColPink</listEntry>
             <listEntry value="16777215">@Strings.ColWhite</listEntry>
+        </settingConfig>
+    </setting>
+
+    <setting propertyKey="@Properties.DimRingColor" title="@Strings.SetDimRingColor">
+        <settingConfig type="list">
+            <listEntry value="5592405">@Strings.ColDkGray</listEntry>
+            <listEntry value="11184810">@Strings.ColSilver</listEntry>
+            <listEntry value="85">@Strings.ColDkBlue</listEntry>
+            <listEntry value="0">@Strings.ColBlack</listEntry>
         </settingConfig>
     </setting>
 
@@ -353,6 +395,13 @@
         </settingConfig>
     </setting>
 
+    <setting propertyKey="@Properties.TopBarStyle" title="@Strings.SetTopBarStyle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.BarStyleFill</listEntry>
+            <listEntry value="1">@Strings.BarStyleSingle</listEntry>
+        </settingConfig>
+    </setting>
+
     <setting propertyKey="@Properties.Gauge2" title="@Strings.SetGauge2">
         <settingConfig type="list">
             <listEntry value="0">@Strings.GaugeSolarBat</listEntry>
@@ -378,7 +427,7 @@
         </settingConfig>
     </setting>
 
-    <setting propertyKey="@Properties.BarStyle" title="@Strings.SetBarStyle">
+    <setting propertyKey="@Properties.BotBarStyle" title="@Strings.SetBotBarStyle">
         <settingConfig type="list">
             <listEntry value="0">@Strings.BarStyleFill</listEntry>
             <listEntry value="1">@Strings.BarStyleSingle</listEntry>

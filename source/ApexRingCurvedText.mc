@@ -2,18 +2,20 @@ import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.Math;
 
-// Draws crisp curved text along a circular arc.
-// Uses native Graphics.Dc.drawRadialText + VectorFont on supported devices (API 4.2+),
-// and falls back to a lightweight rotated vector stroke font on MIP / older devices (API 3.2+).
+// Draws crisp curved text along a circular arc with distinct font weights:
+// THIN weight for field labels (e.g. "STEPS", "КРОКИ", "JUNE FRI")
+// BOLD weight for metric values (e.g. "8455", "65%", "28").
+// Uses native Graphics.Dc.drawRadialText + VectorFont on API 4.2+ devices,
+// and an optimized rotated vector stroke font with dual pen widths on MIP / API 3.2+ devices.
 class ApexRingCurvedText {
 
-    private var _vFont as Graphics.VectorFont?;
+    private var _vThin as Graphics.VectorFont?;
+    private var _vBold as Graphics.VectorFont?;
     private var _hasRadial as Boolean = false;
     private var _strokes as Dictionary<Char, Array<Number> >;
 
     function initialize() {
-        // Compact 4x6 vector stroke font: each Number encodes (x0<<12)|(y0<<8)|(x1<<4)|y1
-        // where x in 0..4 (left to right), y in 0..6 (top to bottom)
+        // Compact 4x6 vector stroke font: (x0<<12)|(y0<<8)|(x1<<4)|y1
         _strokes = {
             '0' => [0x1030, 0x3041, 0x4145, 0x4536, 0x3616, 0x1605, 0x0501, 0x0110],
             '1' => [0x1120, 0x2026, 0x1636],
@@ -97,31 +99,42 @@ class ApexRingCurvedText {
     }
 
     function initFont(screenW as Number) as Void {
-        _vFont = null;
+        _vThin = null;
+        _vBold = null;
         _hasRadial = false;
         if (Graphics has :getVectorFont && Graphics has :RADIAL_TEXT_DIRECTION_CLOCKWISE) {
-            var sz = ((screenW * 0.054) + 0.5).toNumber();
-            if (sz < 14) { sz = 14; }
+            var szThin = ((screenW * 0.051) + 0.5).toNumber();
+            var szBold = ((screenW * 0.056) + 0.5).toNumber();
+            if (szThin < 13) { szThin = 13; }
+            if (szBold < 14) { szBold = 14; }
             try {
-                _vFont = Graphics.getVectorFont({
-                    :face => ["RobotoCondensedBold", "RobotoRegular", "BionicBold"],
-                    :size => sz
+                _vThin = Graphics.getVectorFont({
+                    :face => ["RobotoCondensedRegular", "RobotoRegular", "Swiss721Regular"],
+                    :size => szThin
                 });
-                if (_vFont != null) {
+                _vBold = Graphics.getVectorFont({
+                    :face => ["RobotoCondensedBold", "RobotoBold", "BionicBold"],
+                    :size => szBold
+                });
+                if (_vThin == null) { _vThin = _vBold; }
+                if (_vBold == null) { _vBold = _vThin; }
+                if (_vThin != null && _vBold != null) {
                     _hasRadial = true;
                 }
             } catch (e) {
-                _vFont = null;
+                _vThin = null;
+                _vBold = null;
                 _hasRadial = false;
             }
         }
     }
 
-    // centerDeg: standard math degrees (0=3h, 90=12h, 180=9h, 270=6h)
-    // clockwise: true = tops of letters face outward; false = tops of letters face inward (bottom upright)
-    function drawArcText(
+    // Draws a [label, value] pair along a circular arc:
+    // label in THIN weight, value in BOLD weight (matching reference dial typography).
+    function drawArcPair(
         dc as Graphics.Dc,
-        text as String,
+        lbl as String,
+        val as String,
         cx as Number,
         cy as Number,
         radius as Float,
@@ -129,71 +142,101 @@ class ApexRingCurvedText {
         clockwise as Boolean,
         screenW as Number
     ) as Void {
-        if (text.length() == 0) { return; }
+        if (lbl.length() == 0 && val.length() == 0) { return; }
 
-        if (_hasRadial && _vFont != null && dc has :drawRadialText) {
+        if (_hasRadial && _vThin != null && _vBold != null && dc has :drawRadialText) {
             var dir = clockwise
                 ? Graphics.RADIAL_TEXT_DIRECTION_CLOCKWISE
                 : Graphics.RADIAL_TEXT_DIRECTION_COUNTER_CLOCKWISE;
-            var radText = text;
-            // Replace ASCII '*' placeholder with degree symbol for native vector font
-            if (radText.find("*") != null) {
-                radText = replaceStar(radText);
+            var rLbl = replaceStar(lbl);
+            var rVal = replaceStar(val);
+
+            if (rVal.length() == 0) {
+                dc.drawRadialText(cx, cy, _vThin as Graphics.VectorFont, rLbl,
+                    Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER,
+                    centerDeg.toNumber(), radius.toNumber(), dir);
+                return;
             }
-            dc.drawRadialText(
-                cx,
-                cy,
-                _vFont as Graphics.VectorFont,
-                radText,
+            if (rLbl.length() == 0) {
+                dc.drawRadialText(cx, cy, _vBold as Graphics.VectorFont, rVal,
+                    Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER,
+                    centerDeg.toNumber(), radius.toNumber(), dir);
+                return;
+            }
+
+            // Compute exact pixel widths so thin label + bold value sit seamlessly centered on centerDeg
+            var lblSp = rLbl + " ";
+            var wLbl = dc.getTextWidthInPixels(lblSp, _vThin as Graphics.VectorFont).toFloat();
+            var wVal = dc.getTextWidthInPixels(rVal, _vBold as Graphics.VectorFont).toFloat();
+            var totalW = wLbl + wVal;
+            var degPerPx = 180.0 / (Math.PI * radius);
+
+            // Center offset of each piece along reading direction (in degrees)
+            var lblOffsetDeg = ((wLbl * 0.5) - (totalW * 0.5)) * degPerPx;
+            var valOffsetDeg = ((wLbl + wVal * 0.5) - (totalW * 0.5)) * degPerPx;
+
+            var lblDeg = clockwise ? (centerDeg - lblOffsetDeg) : (centerDeg + lblOffsetDeg);
+            var valDeg = clockwise ? (centerDeg - valOffsetDeg) : (centerDeg + valOffsetDeg);
+
+            dc.drawRadialText(cx, cy, _vThin as Graphics.VectorFont, rLbl,
                 Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER,
-                centerDeg.toNumber(),
-                radius.toNumber(),
-                dir
-            );
+                (lblDeg + 0.5).toNumber(), radius.toNumber(), dir);
+            dc.drawRadialText(cx, cy, _vBold as Graphics.VectorFont, rVal,
+                Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER,
+                (valDeg + 0.5).toNumber(), radius.toNumber(), dir);
             return;
         }
 
-        // Fallback: crisp rotated vector stroke font for MIP / API 3.2+ devices
-        var chars = text.toCharArray();
+        // Fallback: rotated vector stroke font with THIN pen for label, BOLD pen for value
+        var fullStr = lbl;
+        var boldStart = lbl.length();
+        if (lbl.length() > 0 && val.length() > 0) {
+            fullStr = lbl + " " + val;
+            boldStart = lbl.length() + 1;
+        } else if (lbl.length() == 0) {
+            fullStr = val;
+            boldStart = 0;
+        }
+
+        var chars = fullStr.toCharArray();
         var n = chars.size();
-        var charH = screenW * 0.044;
+        if (n == 0) { return; }
+
+        var charH = screenW * 0.043;
         var charW = charH * 0.62;
         var stepArc = charW * 1.38;
-        // Clamp angular span to <= 48 degrees so text stays cleanly between the 60-degree ticks
         var maxArcLen = radius * (48.0 * Math.PI / 180.0);
-        if (n * stepArc > maxArcLen && n > 0) {
+        if (n * stepArc > maxArcLen) {
             var scale = maxArcLen / (n * stepArc);
             stepArc *= scale;
             charW *= scale;
             charH *= scale;
         }
 
-        var dTheta = stepArc / radius; // radians per character
+        var dTheta = stepArc / radius;
         var centerRad = centerDeg * Math.PI / 180.0;
-        var penW = (screenW >= 360) ? 3 : 2;
-        dc.setPenWidth(penW);
+        var thinPen = (screenW >= 360) ? 2 : 1;
+        var boldPen = (screenW >= 360) ? 4 : 2;
+        var curPen = -1;
 
         for (var i = 0; i < n; i++) {
             var ch = chars[i];
             var segs = _strokes[ch];
             if (segs == null || segs.size() == 0) { continue; }
 
-            var offset = (i - (n - 1) / 2.0) * dTheta;
-            // Clockwise along circle decreases math angle; counter-clockwise increases math angle
-            var theta = clockwise ? (centerRad - offset) : (centerRad + offset);
+            var wantPen = (i >= boldStart) ? boldPen : thinPen;
+            if (wantPen != curPen) {
+                dc.setPenWidth(wantPen);
+                curPen = wantPen;
+            }
 
+            var offset = (i - (n - 1) / 2.0) * dTheta;
+            var theta = clockwise ? (centerRad - offset) : (centerRad + offset);
             var cosT = Math.cos(theta);
             var sinT = Math.sin(theta);
 
-            // Unit radial outward vector in screen coords (y down): (cosT, -sinT)
-            // Unit tangent vector along reading direction:
-            //   clockwise:        (sinT, cosT)
-            //   counter-clockwise: (-sinT, -cosT)
             var tx = clockwise ? sinT : -sinT;
             var ty = clockwise ? cosT : -cosT;
-            // Unit "up" vector for glyph (y=0 is top, y=6 is bottom):
-            //   clockwise:        outward (cosT, -sinT)
-            //   counter-clockwise: inward (-cosT, sinT)
             var ux = clockwise ? cosT : -cosT;
             var uy = clockwise ? -sinT : sinT;
 
@@ -212,12 +255,12 @@ class ApexRingCurvedText {
                 var lx1 = (x1 / 4.0) * charW;
                 var ly1 = (y1 / 6.0) * charH;
 
-                var px0 = (bx + lx0 * tx + ly0 * ux + 0.5).toNumber();
-                var py0 = (by + lx0 * ty + ly0 * uy + 0.5).toNumber();
-                var px1 = (bx + lx1 * tx + ly1 * ux + 0.5).toNumber();
-                var py1 = (by + lx1 * ty + ly1 * uy + 0.5).toNumber();
-
-                dc.drawLine(px0, py0, px1, py1);
+                dc.drawLine(
+                    (bx + lx0 * tx + ly0 * ux + 0.5).toNumber(),
+                    (by + lx0 * ty + ly0 * uy + 0.5).toNumber(),
+                    (bx + lx1 * tx + ly1 * ux + 0.5).toNumber(),
+                    (by + lx1 * ty + ly1 * uy + 0.5).toNumber()
+                );
             }
         }
         dc.setPenWidth(1);

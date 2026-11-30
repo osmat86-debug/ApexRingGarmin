@@ -4,11 +4,14 @@
     <!-- Settings titles -->
     <string id="SetBgColor">Background Color</string>
     <string id="SetHourColor">Hours Color (Solid)</string>
-    <string id="SetAccentColor">Minutes &amp; Ticks Color</string>
+    <string id="SetMinuteColor">Minutes Color (Outlined)</string>
+    <string id="SetTickColor">Bezel Ticks Color</string>
     <string id="SetRingTextColor">Bezel Text Color</string>
-    <string id="SetCenterTextColor">Center Text Color</string>
+    <string id="SetCenterTopColor">Center Top Field Color</string>
+    <string id="SetCenterBotColor">Center Bottom Field Color</string>
     <string id="SetGauge1Color">Top Progress Bar Color</string>
     <string id="SetGauge2Color">Bottom Progress Bar Color</string>
+    <string id="SetDimRingColor">Inactive Segments Color</string>
     <string id="SetLeadingZero">Leading Zero for Hours</string>
     <string id="SetPressureUnit">Pressure Unit</string>
     <string id="SetDialLang">Watchface Language</string>
@@ -27,9 +30,10 @@
 
     <string id="SetGauge1">Top Progress Bar (Data)</string>
     <string id="SetTopBarSegs">Top Progress Bar: Segments</string>
+    <string id="SetTopBarStyle">Top Progress Bar: Style</string>
     <string id="SetGauge2">Bottom Progress Bar (Data)</string>
     <string id="SetBotBarSegs">Bottom Progress Bar: Segments</string>
-    <string id="SetBarStyle">Progress Bar Style</string>
+    <string id="SetBotBarStyle">Bottom Progress Bar: Style</string>
     <string id="BarStyleFill">Filled Segments + Arrow</string>
     <string id="BarStyleSingle">Single Active Segment + Arrow</string>
     <string id="Seg3">3 Segments</string>
