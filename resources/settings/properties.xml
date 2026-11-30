@@ -20,5 +20,8 @@
     <property id="CenterBot" type="number">7</property>
 
     <property id="Gauge1" type="number">0</property>
+    <property id="TopBarSegs" type="number">5</property>
     <property id="Gauge2" type="number">1</property>
+    <property id="BotBarSegs" type="number">5</property>
+    <property id="BarStyle" type="number">0</property>
 </properties>

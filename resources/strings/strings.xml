@@ -1,84 +1,98 @@
 <strings>
     <string id="AppName">ApexRing</string>
 
-    <!-- Settings titles -->
-    <string id="SetBgColor">Background Color</string>
-    <string id="SetHourColor">Hours Color (Solid)</string>
-    <string id="SetAccentColor">Minutes &amp; Ticks Color</string>
-    <string id="SetRingTextColor">Bezel Text Color</string>
-    <string id="SetCenterTextColor">Center Text Color</string>
-    <string id="SetGauge1Color">Top-Right Gauge Color</string>
-    <string id="SetGauge2Color">Bottom-Right Gauge Color</string>
-    <string id="SetLeadingZero">Leading Zero for Hours</string>
-    <string id="SetPressureUnit">Pressure Unit</string>
-    <string id="SetDialLang">Watchface Language</string>
-    <string id="LangAuto">Auto (Watch Language)</string>
+    <!-- Назви налаштувань -->
+    <string id="SetBgColor">Колір фону</string>
+    <string id="SetHourColor">Колір годин (залиті)</string>
+    <string id="SetAccentColor">Колір хвилин і поділок</string>
+    <string id="SetRingTextColor">Колір тексту по колу</string>
+    <string id="SetCenterTextColor">Колір центрального тексту</string>
+    <string id="SetGauge1Color">Колір верхнього прогрес-бару</string>
+    <string id="SetGauge2Color">Колір нижнього прогрес-бару</string>
+    <string id="SetLeadingZero">Ведучий нуль для годин</string>
+    <string id="SetPressureUnit">Одиниці тиску</string>
+    <string id="SetDialLang">Мова циферблата</string>
+    <string id="LangAuto">Авто (мова годинника)</string>
     <string id="LangEn">English</string>
     <string id="LangUk">Українська</string>
 
-    <string id="SetOuter1">Outer Top-Left (10-12h)</string>
-    <string id="SetOuter2">Outer Top-Right (12-2h)</string>
-    <string id="SetOuter3">Outer Right (2-4h)</string>
-    <string id="SetOuter4">Outer Bottom-Right (4-6h)</string>
-    <string id="SetOuter5">Outer Bottom-Left (6-8h)</string>
-    <string id="SetOuter6">Outer Left (8-10h)</string>
-    <string id="SetCenterTop">Center Top Field</string>
-    <string id="SetCenterBot">Center Bottom Field</string>
-    <string id="SetGauge1">Top-Right Ring Gauge</string>
-    <string id="SetGauge2">Bottom-Right Ring Gauge</string>
+    <string id="SetOuter1">Зовнішнє поле: верх-ліво (10–12)</string>
+    <string id="SetOuter2">Зовнішнє поле: верх-право (12–2)</string>
+    <string id="SetOuter3">Зовнішнє поле: право (2–4)</string>
+    <string id="SetOuter4">Зовнішнє поле: низ-право (4–6)</string>
+    <string id="SetOuter5">Зовнішнє поле: низ-ліво (6–8)</string>
+    <string id="SetOuter6">Зовнішнє поле: ліво (8–10)</string>
+    <string id="SetCenterTop">Центральне верхнє поле</string>
+    <string id="SetCenterBot">Центральне нижнє поле</string>
 
-    <!-- Colors -->
-    <string id="ColBlack">Black</string>
-    <string id="ColDkBlue">Dark Navy</string>
-    <string id="ColDkGray">Dark Gray</string>
-    <string id="ColWhite">White</string>
-    <string id="ColSilver">Silver</string>
-    <string id="ColRed">Red</string>
-    <string id="ColCrimson">Crimson</string>
-    <string id="ColOrange">Orange</string>
-    <string id="ColYellow">Yellow</string>
-    <string id="ColLime">Lime Green</string>
-    <string id="ColGreen">Green</string>
-    <string id="ColCyan">Sky Cyan</string>
-    <string id="ColAqua">Aqua</string>
-    <string id="ColBlue">Blue</string>
-    <string id="ColPurple">Purple</string>
-    <string id="ColPink">Pink</string>
+    <string id="SetGauge1">Верхній прогрес-бар (дані)</string>
+    <string id="SetTopBarSegs">Верхній прогрес-бар: сегменти</string>
+    <string id="SetGauge2">Нижній прогрес-бар (дані)</string>
+    <string id="SetBotBarSegs">Нижній прогрес-бар: сегменти</string>
+    <string id="SetBarStyle">Стиль прогрес-барів</string>
+    <string id="BarStyleFill">Заповнення сегментів + стрілка</string>
+    <string id="BarStyleSingle">Акцент одного сегмента + стрілка</string>
+    <string id="Seg3">3 сегменти</string>
+    <string id="Seg4">4 сегменти</string>
+    <string id="Seg5">5 сегментів</string>
+    <string id="Seg6">6 сегментів</string>
+    <string id="Seg8">8 сегментів</string>
+    <string id="Seg10">10 сегментів</string>
+    <string id="Seg12">12 сегментів</string>
 
-    <!-- Pressure -->
-    <string id="PressHpa">hPa (mbar)</string>
-    <string id="PressMmhg">mmHg</string>
+    <!-- Кольори -->
+    <string id="ColBlack">Чорний</string>
+    <string id="ColDkBlue">Темно-синій</string>
+    <string id="ColDkGray">Темно-сірий</string>
+    <string id="ColWhite">Білий</string>
+    <string id="ColSilver">Сріблястий</string>
+    <string id="ColRed">Червоний</string>
+    <string id="ColCrimson">Малиновий</string>
+    <string id="ColOrange">Помаранчевий</string>
+    <string id="ColYellow">Жовтий</string>
+    <string id="ColLime">Лаймовий</string>
+    <string id="ColGreen">Зелений</string>
+    <string id="ColCyan">Блакитний</string>
+    <string id="ColAqua">Аква</string>
+    <string id="ColBlue">Синій</string>
+    <string id="ColPurple">Фіолетовий</string>
+    <string id="ColPink">Рожевий</string>
 
-    <!-- Data fields (22 options) -->
-    <string id="FldDate">Date (MONTH DOW DD)</string>
-    <string id="FldWeatherHL">Weather Hi/Lo</string>
-    <string id="FldWeatherTemp">Weather Current Temp</string>
-    <string id="FldSolar">Solar Intensity %</string>
-    <string id="FldHr">Heart Rate</string>
-    <string id="FldAlt">Altitude</string>
-    <string id="FldSteps">Steps</string>
+    <!-- Тиск -->
+    <string id="PressHpa">гПа (hPa)</string>
+    <string id="PressMmhg">мм рт. ст. (mmHg)</string>
+
+    <!-- Поля даних (22 варіанти) -->
+    <string id="FldDate">Дата (МІСЯЦЬ ДЕНЬ ЧИСЛО)</string>
+    <string id="FldWeatherHL">Погода (Макс / Мін)</string>
+    <string id="FldWeatherTemp">Поточна температура</string>
+    <string id="FldSolar">Сонячна зарядка %</string>
+    <string id="FldHr">Пульс</string>
+    <string id="FldAlt">Висота</string>
+    <string id="FldSteps">Кроки</string>
     <string id="FldVo2">VO2 Max</string>
-    <string id="FldStatus">Activity Status</string>
-    <string id="FldBat">Battery %</string>
-    <string id="FldBatDays">Battery Days</string>
-    <string id="FldCal">Calories</string>
-    <string id="FldDist">Distance</string>
-    <string id="FldBodyBat">Body Battery</string>
-    <string id="FldStress">Stress</string>
-    <string id="FldSpo2">Pulse Ox (SpO2)</string>
-    <string id="FldFloors">Floors Climbed</string>
-    <string id="FldPress">Barometric Pressure</string>
-    <string id="FldSun">Sunrise / Sunset</string>
-    <string id="FldRhr">Resting HR</string>
-    <string id="FldNotif">Notifications</string>
-    <string id="FldOff">Off (Hidden)</string>
+    <string id="FldStatus">Статус активності</string>
+    <string id="FldBat">Заряд батареї %</string>
+    <string id="FldBatDays">Батарея (дні)</string>
+    <string id="FldCal">Калорії</string>
+    <string id="FldDist">Дистанція</string>
+    <string id="FldBodyBat">Body Battery (Енергія)</string>
+    <string id="FldStress">Стрес</string>
+    <string id="FldSpo2">Пульсоксиметр (SpO2)</string>
+    <string id="FldFloors">Пройдені поверхи</string>
+    <string id="FldPress">Барометричний тиск</string>
+    <string id="FldSun">Схід / Захід сонця</string>
+    <string id="FldRhr">Пульс у спокої</string>
+    <string id="FldNotif">Сповіщення</string>
+    <string id="FldOff">Вимкнено (приховати)</string>
 
-    <!-- Ring gauges -->
-    <string id="GaugeSolarBat">Solar / Battery (Auto)</string>
-    <string id="GaugeHr">Heart Rate</string>
-    <string id="GaugeBat">Battery %</string>
-    <string id="GaugeSteps">Steps Goal %</string>
+    <!-- Дані прогрес-барів -->
+    <string id="GaugeSolarBat">Сонце / Батарея (Авто)</string>
+    <string id="GaugeHr">Пульс</string>
+    <string id="GaugeBat">Заряд батареї %</string>
+    <string id="GaugeSteps">Ціль кроків %</string>
     <string id="GaugeBodyBat">Body Battery</string>
-    <string id="GaugeStress">Stress</string>
-    <string id="GaugeOff">Off</string>
+    <string id="GaugeStress">Стрес</string>
+    <string id="GaugeCal">Калорії (ціль 2500)</string>
+    <string id="GaugeOff">Вимкнено (сірі сегменти)</string>
 </strings>

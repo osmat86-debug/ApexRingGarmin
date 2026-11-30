@@ -1,9 +1,10 @@
 import Toybox.Graphics;
 import Toybox.Lang;
+import Toybox.Math;
 
 // Renders bold rounded-geometric digital clock digits (0-9) in either
-// SOLID mode (hours) or OUTLINED/HOLLOW mode (minutes & AMOLED AOD).
-// All coordinates are normalized to a 0..100 x 0..100 box and scaled to any resolution.
+// SOLID mode (hours) or artifact-free OUTLINED/HOLLOW mode (minutes & AMOLED AOD)
+// using exact normal-offset inset polygons (no drawLine/fillCircle join artifacts).
 module ApexRingDigits {
 
     // strokeW <= 0 draws SOLID digit; strokeW > 0 draws OUTLINED (hollow) digit
@@ -29,25 +30,40 @@ module ApexRingDigits {
         var hole1 = getHole1Poly(digit);
         var hole2 = getHole2Poly(digit);
 
+        var outerPts = scalePolyF(outer, x, y, w, h);
+
         if (strokeW <= 0) {
             dc.setColor(color, Graphics.COLOR_TRANSPARENT);
-            dc.fillPolygon(scalePoly(outer, x, y, w, h));
+            dc.fillPolygon(toPoint2D(outerPts));
             if (hole1 != null) {
                 dc.setColor(bgColor, Graphics.COLOR_TRANSPARENT);
-                dc.fillPolygon(scalePoly(hole1, x, y, w, h));
+                dc.fillPolygon(toPoint2D(scalePolyF(hole1, x, y, w, h)));
             }
             if (hole2 != null) {
                 dc.setColor(bgColor, Graphics.COLOR_TRANSPARENT);
-                dc.fillPolygon(scalePoly(hole2, x, y, w, h));
+                dc.fillPolygon(toPoint2D(scalePolyF(hole2, x, y, w, h)));
             }
         } else {
+            var swF = strokeW.toFloat();
+            // Outer silhouette filled in color, then exact inset silhouette punched in bgColor
             dc.setColor(color, Graphics.COLOR_TRANSPARENT);
-            strokePoly(dc, scalePoly(outer, x, y, w, h), strokeW);
+            dc.fillPolygon(toPoint2D(outerPts));
+            dc.setColor(bgColor, Graphics.COLOR_TRANSPARENT);
+            dc.fillPolygon(toPoint2D(insetPoly(outerPts, swF)));
+
             if (hole1 != null) {
-                strokePoly(dc, scalePoly(hole1, x, y, w, h), strokeW);
+                var h1 = scalePolyF(hole1, x, y, w, h);
+                dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+                dc.fillPolygon(toPoint2D(insetPoly(h1, -swF)));
+                dc.setColor(bgColor, Graphics.COLOR_TRANSPARENT);
+                dc.fillPolygon(toPoint2D(h1));
             }
             if (hole2 != null) {
-                strokePoly(dc, scalePoly(hole2, x, y, w, h), strokeW);
+                var h2 = scalePolyF(hole2, x, y, w, h);
+                dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+                dc.fillPolygon(toPoint2D(insetPoly(h2, -swF)));
+                dc.setColor(bgColor, Graphics.COLOR_TRANSPARENT);
+                dc.fillPolygon(toPoint2D(h2));
             }
         }
     }
@@ -92,32 +108,77 @@ module ApexRingDigits {
         }
     }
 
-    function scalePoly(pts as Array<Array<Number> >, x as Number, y as Number, w as Number, h as Number) as Array<Graphics.Point2D> {
+    function scalePolyF(pts as Array<Array<Number> >, x as Number, y as Number, w as Number, h as Number) as Array<Array<Float> > {
         var n = pts.size();
-        var out = new Array<Graphics.Point2D>[n];
+        var out = new Array<Array<Float> >[n];
+        var xf = x.toFloat();
+        var yf = y.toFloat();
+        var wf = w.toFloat();
+        var hf = h.toFloat();
         for (var i = 0; i < n; i++) {
             var p = pts[i] as Array<Number>;
-            var px = x + ((p[0] * w) / 100.0 + 0.5).toNumber();
-            var py = y + ((p[1] * h) / 100.0 + 0.5).toNumber();
-            out[i] = [px, py];
+            out[i] = [xf + (p[0] * wf) / 100.0, yf + (p[1] * hf) / 100.0] as Array<Float>;
         }
         return out;
     }
 
-    function strokePoly(dc as Graphics.Dc, pts as Array<Graphics.Point2D>, sw as Number) as Void {
+    // Offsets a clockwise polygon (y-down screen coords) inward by distance d (negative = outward)
+    function insetPoly(pts as Array<Array<Float> >, d as Float) as Array<Array<Float> > {
         var n = pts.size();
-        if (n < 2) { return; }
-        dc.setPenWidth(sw);
-        var r = sw / 2;
+        var out = new Array<Array<Float> >[n];
+        var maxScale = (d >= 0.0) ? (d * 2.2) : (-d * 2.2);
         for (var i = 0; i < n; i++) {
-            var a = pts[i];
-            var b = pts[(i + 1) % n];
-            dc.drawLine(a[0], a[1], b[0], b[1]);
-            if (r > 0) {
-                dc.fillCircle(a[0], a[1], r);
+            var p0 = pts[(i - 1 + n) % n] as Array<Float>;
+            var p1 = pts[i] as Array<Float>;
+            var p2 = pts[(i + 1) % n] as Array<Float>;
+
+            var dx1 = p1[0] - p0[0];
+            var dy1 = p1[1] - p0[1];
+            var l1 = Math.sqrt(dx1 * dx1 + dy1 * dy1).toFloat();
+
+            var dx2 = p2[0] - p1[0];
+            var dy2 = p2[1] - p1[1];
+            var l2 = Math.sqrt(dx2 * dx2 + dy2 * dy2).toFloat();
+
+            if (l1 < 0.001 || l2 < 0.001) {
+                out[i] = [p1[0], p1[1]] as Array<Float>;
+                continue;
+            }
+
+            var nx1 = -dy1 / l1;
+            var ny1 = dx1 / l1;
+            var nx2 = -dy2 / l2;
+            var ny2 = dx2 / l2;
+
+            var bx = nx1 + nx2;
+            var by = ny1 + ny2;
+            var bl = Math.sqrt(bx * bx + by * by).toFloat();
+
+            if (bl < 0.001) {
+                out[i] = [p1[0] + nx1 * d, p1[1] + ny1 * d] as Array<Float>;
+            } else {
+                bx /= bl;
+                by /= bl;
+                var denom = bx * nx1 + by * ny1;
+                if (denom >= 0.0 && denom < 0.35) { denom = 0.35; }
+                else if (denom < 0.0 && denom > -0.35) { denom = -0.35; }
+                var sc = d / denom;
+                if (sc > maxScale) { sc = maxScale; }
+                else if (sc < -maxScale) { sc = -maxScale; }
+                out[i] = [p1[0] + bx * sc, p1[1] + by * sc] as Array<Float>;
             }
         }
-        dc.setPenWidth(1);
+        return out;
+    }
+
+    function toPoint2D(pts as Array<Array<Float> >) as Array<Graphics.Point2D> {
+        var n = pts.size();
+        var out = new Array<Graphics.Point2D>[n];
+        for (var i = 0; i < n; i++) {
+            var p = pts[i] as Array<Float>;
+            out[i] = [(p[0] + 0.5).toNumber(), (p[1] + 0.5).toNumber()];
+        }
+        return out;
     }
 
     function getOuterPoly(d as Number) as Array<Array<Number> >? {
@@ -128,8 +189,8 @@ module ApexRingDigits {
             ] as Array<Array<Number> >;
         } else if (d == 2) {
             return [
-                [24, 0], [76, 0], [92, 6], [100, 16], [100, 34], [91, 46],
-                [39, 82], [100, 82], [100, 100], [0, 100], [0, 82], [8, 71],
+                [22, 0], [78, 0], [93, 6], [100, 17], [100, 34], [91, 46],
+                [40, 82], [100, 82], [100, 100], [0, 100], [0, 82], [9, 71],
                 [64, 34], [70, 27], [70, 21], [63, 17], [37, 17], [30, 22], [30, 30],
                 [2, 30], [2, 16], [10, 6]
             ] as Array<Array<Number> >;
@@ -186,7 +247,7 @@ module ApexRingDigits {
     function getHole1Poly(d as Number) as Array<Array<Number> >? {
         if (d == 4) {
             return [
-                [54, 24], [54, 62], [26, 62]
+                [54, 30], [54, 62], [31, 62]
             ] as Array<Array<Number> >;
         } else if (d == 6) {
             return [

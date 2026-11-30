@@ -336,7 +336,20 @@
             <listEntry value="3">@Strings.GaugeSteps</listEntry>
             <listEntry value="4">@Strings.GaugeBodyBat</listEntry>
             <listEntry value="5">@Strings.GaugeStress</listEntry>
-            <listEntry value="6">@Strings.GaugeOff</listEntry>
+            <listEntry value="6">@Strings.GaugeCal</listEntry>
+            <listEntry value="7">@Strings.GaugeOff</listEntry>
+        </settingConfig>
+    </setting>
+
+    <setting propertyKey="@Properties.TopBarSegs" title="@Strings.SetTopBarSegs">
+        <settingConfig type="list">
+            <listEntry value="3">@Strings.Seg3</listEntry>
+            <listEntry value="4">@Strings.Seg4</listEntry>
+            <listEntry value="5">@Strings.Seg5</listEntry>
+            <listEntry value="6">@Strings.Seg6</listEntry>
+            <listEntry value="8">@Strings.Seg8</listEntry>
+            <listEntry value="10">@Strings.Seg10</listEntry>
+            <listEntry value="12">@Strings.Seg12</listEntry>
         </settingConfig>
     </setting>
 
@@ -348,7 +361,27 @@
             <listEntry value="3">@Strings.GaugeSteps</listEntry>
             <listEntry value="4">@Strings.GaugeBodyBat</listEntry>
             <listEntry value="5">@Strings.GaugeStress</listEntry>
-            <listEntry value="6">@Strings.GaugeOff</listEntry>
+            <listEntry value="6">@Strings.GaugeCal</listEntry>
+            <listEntry value="7">@Strings.GaugeOff</listEntry>
+        </settingConfig>
+    </setting>
+
+    <setting propertyKey="@Properties.BotBarSegs" title="@Strings.SetBotBarSegs">
+        <settingConfig type="list">
+            <listEntry value="3">@Strings.Seg3</listEntry>
+            <listEntry value="4">@Strings.Seg4</listEntry>
+            <listEntry value="5">@Strings.Seg5</listEntry>
+            <listEntry value="6">@Strings.Seg6</listEntry>
+            <listEntry value="8">@Strings.Seg8</listEntry>
+            <listEntry value="10">@Strings.Seg10</listEntry>
+            <listEntry value="12">@Strings.Seg12</listEntry>
+        </settingConfig>
+    </setting>
+
+    <setting propertyKey="@Properties.BarStyle" title="@Strings.SetBarStyle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.BarStyleFill</listEntry>
+            <listEntry value="1">@Strings.BarStyleSingle</listEntry>
         </settingConfig>
     </setting>
 </settings>

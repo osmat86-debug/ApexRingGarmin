@@ -120,7 +120,7 @@ module ApexRingData {
         act as ActivityMonitor.Info,
         stats as System.Stats
     ) as Float {
-        if (gaugeId == 6) { return -1.0; }
+        if (gaugeId == 7) { return -1.0; }
         var val = 0.5;
         if (gaugeId == 0) {
             // Solar if available & > 0, else Battery %
@@ -154,6 +154,9 @@ module ApexRingData {
         } else if (gaugeId == 5) {
             var st = getLatestSensorNum(:getStressHistory);
             val = (st != null) ? (st / 100.0) : 0.25;
+        } else if (gaugeId == 6) {
+            var cal = (act.calories != null) ? (act.calories as Number) : 0;
+            val = cal.toFloat() / 2500.0;
         }
         if (val < 0.0) { val = 0.0; }
         if (val > 1.0) { val = 1.0; }

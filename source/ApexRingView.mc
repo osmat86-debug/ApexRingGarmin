@@ -7,7 +7,8 @@ import Toybox.System;
 import Toybox.WatchUi;
 
 // ApexRing — Customizable radial bezel Garmin Watchface
-// Inspired by Garmin Enduro/Fenix/Forerunner tactical dial design.
+// Symmetric configurable top & bottom segmented progress bars, artifact-free vector digits,
+// polygon bezel ticks, Ukrainian & English localization, and AMOLED burn-in safe AOD.
 class ApexRingView extends WatchUi.WatchFace {
 
     private var _w as Number = 280;
@@ -35,8 +36,13 @@ class ApexRingView extends WatchUi.WatchFace {
     private var _outerSlots as Array<Number> = [0, 1, 3, 4, 5, 6];
     private var _centerTop as Number = 8;
     private var _centerBot as Number = 7;
+
+    // Symmetric configurable progress bars (top & bottom)
     private var _gauge1 as Number = 0;
+    private var _topBarSegs as Number = 5;
     private var _gauge2 as Number = 1;
+    private var _botBarSegs as Number = 5;
+    private var _barStyle as Number = 0; // 0=Fill segments + arrow, 1=Single active segment + arrow
 
     // 6 bezel tick angles (degrees: 90=12h, 30=2h, 330=4h, 270=6h, 210=8h, 150=10h)
     private const TICK_ANGLES = [90, 30, 330, 270, 210, 150];
@@ -49,20 +55,6 @@ class ApexRingView extends WatchUi.WatchFace {
         [300, 0], // Bottom-Right (4-6h) - upright CCW
         [240, 0], // Bottom-Left (6-8h)  - upright CCW
         [180, 1]  // Left (8-10h)
-    ];
-
-    // 10 inner ring segment centers (5 top + 5 bottom, leaving 3h & 9h open for giant time)
-    // Index 4 (44 deg) = Top-Right Gauge, Index 8 (300 deg) = Bottom-Right Gauge
-    private const RING_SEGS = [
-        [146, 166], // Top far-left
-        [114, 138], // Top mid-left
-        [78,  102], // Top center (12h)
-        [34,  62],  // Top-Right GAUGE 1 (green)
-        [198, 224], // Bottom far-left
-        [232, 256], // Bottom mid-left
-        [262, 282], // Bottom center (6h)
-        [288, 316], // Bottom-Right GAUGE 2 (cyan)
-        [324, 344]  // Bottom far-right
     ];
 
     function initialize() {
@@ -80,7 +72,6 @@ class ApexRingView extends WatchUi.WatchFace {
         _gauge1Color = getPropNum("Gauge1Color", 0xAAFF55);
         _gauge2Color = getPropNum("Gauge2Color", 0x00AAFF);
 
-        // Guard against invisible text if user selects same color as background
         var fallbackFg = (_bgColor == 0xFFFFFF) ? 0x000000 : 0xFFFFFF;
         if (_hourColor == _bgColor) { _hourColor = fallbackFg; }
         if (_accentColor == _bgColor) { _accentColor = 0xFF0000; }
@@ -101,8 +92,18 @@ class ApexRingView extends WatchUi.WatchFace {
         ] as Array<Number>;
         _centerTop = getPropNum("CenterTop", 8);
         _centerBot = getPropNum("CenterBot", 7);
+
         _gauge1 = getPropNum("Gauge1", 0);
+        _topBarSegs = clampSegs(getPropNum("TopBarSegs", 5));
         _gauge2 = getPropNum("Gauge2", 1);
+        _botBarSegs = clampSegs(getPropNum("BotBarSegs", 5));
+        _barStyle = getPropNum("BarStyle", 0);
+    }
+
+    private function clampSegs(n as Number) as Number {
+        if (n < 3) { return 3; }
+        if (n > 12) { return 12; }
+        return n;
     }
 
     private function isUkrainian(settings as System.DeviceSettings) as Boolean {
@@ -172,11 +173,11 @@ class ApexRingView extends WatchUi.WatchFace {
         var stats = System.getSystemStats();
         var isUk = isUkrainian(settings);
 
-        // 1. Six radial bezel tick marks
+        // 1. Six crisp polygon radial bezel ticks (flat radial ends, zero cap artifacts)
         drawBezelTicks(dc);
 
         // 2. Six outer curved text data fields
-        var rText = _r * 0.885;
+        var rText = _r * 0.878;
         dc.setColor(_ringTextColor, Graphics.COLOR_TRANSPARENT);
         for (var i = 0; i < 6; i++) {
             var fId = _outerSlots[i] as Number;
@@ -188,10 +189,13 @@ class ApexRingView extends WatchUi.WatchFace {
             }
         }
 
-        // 3. Inner segmented ring + 2 live colored gauges with inward triangles
+        // 3. Symmetric Top & Bottom Segmented Progress Bars (both 144 deg span, identical geometry)
         var g1Ratio = ApexRingData.getGaugeRatio(_gauge1, act, stats);
         var g2Ratio = ApexRingData.getGaugeRatio(_gauge2, act, stats);
-        drawInnerRing(dc, g1Ratio, g2Ratio);
+        // Top bar: left-to-right from 162 deg to 18 deg (symmetric around 90 deg = 12h)
+        drawProgressBar(dc, 162.0, 18.0, _topBarSegs, g1Ratio, _gauge1Color);
+        // Bottom bar: left-to-right from 198 deg to 342 deg (symmetric around 270 deg = 6h)
+        drawProgressBar(dc, 198.0, 342.0, _botBarSegs, g2Ratio, _gauge2Color);
 
         // 4. Center Top data field (e.g. PRODUCTIVE / ПРОДУКТИВНО)
         if (_centerTop != 21) {
@@ -207,56 +211,97 @@ class ApexRingView extends WatchUi.WatchFace {
         }
     }
 
+    // Draws 6 radial bezel ticks as rotated filled rectangles (clean ends on all angles)
     private function drawBezelTicks(dc as Graphics.Dc) as Void {
         var r0 = _r * 0.84;
         var r1 = _r * 0.995;
-        var penW = ((_r * 0.036) + 0.5).toNumber();
-        if (penW < 3) { penW = 3; }
+        var halfW = _r * 0.017;
+        if (halfW < 1.5) { halfW = 1.5; }
 
         dc.setColor(_accentColor, Graphics.COLOR_TRANSPARENT);
-        dc.setPenWidth(penW);
         for (var i = 0; i < TICK_ANGLES.size(); i++) {
             var rad = (TICK_ANGLES[i] as Number) * Math.PI / 180.0;
             var c = Math.cos(rad);
             var s = Math.sin(rad);
-            var x0 = (_cx + r0 * c + 0.5).toNumber();
-            var y0 = (_cy - r0 * s + 0.5).toNumber();
-            var x1 = (_cx + r1 * c + 0.5).toNumber();
-            var y1 = (_cy - r1 * s + 0.5).toNumber();
-            dc.drawLine(x0, y0, x1, y1);
+            // Perpendicular unit vector in screen coords: (s, c)
+            var px = s * halfW;
+            var py = c * halfW;
+
+            var x0 = _cx + r0 * c;
+            var y0 = _cy - r0 * s;
+            var x1 = _cx + r1 * c;
+            var y1 = _cy - r1 * s;
+
+            var poly = [
+                [(x0 - px + 0.5).toNumber(), (y0 - py + 0.5).toNumber()],
+                [(x0 + px + 0.5).toNumber(), (y0 + py + 0.5).toNumber()],
+                [(x1 + px + 0.5).toNumber(), (y1 + py + 0.5).toNumber()],
+                [(x1 - px + 0.5).toNumber(), (y1 - py + 0.5).toNumber()]
+            ] as Array<Graphics.Point2D>;
+            dc.fillPolygon(poly);
         }
-        dc.setPenWidth(1);
     }
 
-    private function drawInnerRing(dc as Graphics.Dc, g1Ratio as Float, g2Ratio as Float) as Void {
-        var rRing = (_r * 0.745 + 0.5).toNumber();
-        var penW = ((_r * 0.025) + 0.5).toNumber();
+    // Symmetric segmented arc progress bar used for BOTH top and bottom arcs.
+    // startDeg -> endDeg goes left-to-right (top: 162->18, bottom: 198->342).
+    private function drawProgressBar(
+        dc as Graphics.Dc,
+        startDeg as Float,
+        endDeg as Float,
+        segCount as Number,
+        ratio as Float,
+        activeColor as Number
+    ) as Void {
+        var rRing = (_r * 0.735 + 0.5).toNumber();
+        var penW = ((_r * 0.024) + 0.5).toNumber();
         if (penW < 2) { penW = 2; }
         dc.setPenWidth(penW);
 
-        for (var i = 0; i < RING_SEGS.size(); i++) {
-            var seg = RING_SEGS[i] as Array<Number>;
-            var a0 = seg[0] as Number;
-            var a1 = seg[1] as Number;
+        var totalSpan = endDeg - startDeg; // -144 for top, +144 for bottom
+        var absSpan = (totalSpan < 0.0) ? -totalSpan : totalSpan;
+        var sign = (totalSpan < 0.0) ? -1.0 : 1.0;
 
-            if (i == 3 && g1Ratio >= 0.0) {
-                // Top-Right Gauge (Green)
-                dc.setColor(_gauge1Color, Graphics.COLOR_TRANSPARENT);
-                dc.drawArc(_cx, _cy, rRing, Graphics.ARC_COUNTER_CLOCKWISE, a0, a1);
-                var ptrDeg = a0 + (a1 - a0) * g1Ratio;
-                drawInwardTriangle(dc, ptrDeg, rRing - penW - 2, _gauge1Color);
-            } else if (i == 7 && g2Ratio >= 0.0) {
-                // Bottom-Right Gauge (Cyan)
-                dc.setColor(_gauge2Color, Graphics.COLOR_TRANSPARENT);
-                dc.drawArc(_cx, _cy, rRing, Graphics.ARC_COUNTER_CLOCKWISE, a0, a1);
-                var ptrDeg = a0 + (a1 - a0) * g2Ratio;
-                drawInwardTriangle(dc, ptrDeg, rRing - penW - 2, _gauge2Color);
-            } else {
-                dc.setColor(_dimRingColor, Graphics.COLOR_TRANSPARENT);
-                dc.drawArc(_cx, _cy, rRing, Graphics.ARC_COUNTER_CLOCKWISE, a0, a1);
+        var gapDeg = (segCount >= 10) ? 4.0 : ((segCount >= 6) ? 5.0 : 6.0);
+        var segSpan = (absSpan - (segCount - 1) * gapDeg) / segCount.toFloat();
+        if (segSpan < 3.0) { segSpan = 3.0; }
+
+        // Determine active segment index (0 .. segCount-1) when ratio >= 0
+        var activeIdx = -1;
+        if (ratio >= 0.0) {
+            activeIdx = (ratio * segCount.toFloat()).toNumber();
+            if (activeIdx >= segCount) { activeIdx = segCount - 1; }
+            if (activeIdx < 0) { activeIdx = 0; }
+        }
+
+        for (var i = 0; i < segCount; i++) {
+            var d0 = startDeg + sign * (i * (segSpan + gapDeg));
+            var d1 = d0 + sign * segSpan;
+            var aMin = (d0 < d1) ? d0 : d1;
+            var aMax = (d0 < d1) ? d1 : d0;
+
+            var isLit = false;
+            if (ratio >= 0.0) {
+                if (_barStyle == 0) {
+                    // Fill segments left-to-right up to current value
+                    if (ratio > 0.0 && i <= activeIdx) { isLit = true; }
+                } else {
+                    // Single active segment highlight (classic look)
+                    if (i == activeIdx) { isLit = true; }
+                }
             }
+
+            dc.setColor(isLit ? activeColor : _dimRingColor, Graphics.COLOR_TRANSPARENT);
+            dc.drawArc(_cx, _cy, rRing, Graphics.ARC_COUNTER_CLOCKWISE, (aMin + 0.5).toNumber(), (aMax + 0.5).toNumber());
         }
         dc.setPenWidth(1);
+
+        // Draw crisp inward-pointing triangle indicator at the exact progress angle
+        if (ratio >= 0.0) {
+            var ptrDeg = startDeg + totalSpan * ratio;
+            var triGap = ((_r * 0.032) + 0.5).toNumber();
+            if (triGap < 3) { triGap = 3; }
+            drawInwardTriangle(dc, ptrDeg, rRing - penW / 2 - triGap, activeColor);
+        }
     }
 
     private function drawInwardTriangle(dc as Graphics.Dc, deg as Float, rBase as Number, color as Number) as Void {
@@ -264,19 +309,16 @@ class ApexRingView extends WatchUi.WatchFace {
         var cosA = Math.cos(rad);
         var sinA = Math.sin(rad);
 
-        var triH = _r * 0.068;
-        var triHalfW = _r * 0.042;
+        var triH = _r * 0.064;
+        var triHalfW = _r * 0.040;
         var rTip = rBase - triH;
 
-        // Tip pointing toward watch center
         var tipX = (_cx + rTip * cosA + 0.5).toNumber();
         var tipY = (_cy - rTip * sinA + 0.5).toNumber();
 
-        // Base center
         var bcX = _cx + rBase * cosA;
         var bcY = _cy - rBase * sinA;
 
-        // Tangent unit vector perpendicular to radial: (-sinA, -cosA)
         var b1X = (bcX - sinA * triHalfW + 0.5).toNumber();
         var b1Y = (bcY - cosA * triHalfW + 0.5).toNumber();
         var b2X = (bcX + sinA * triHalfW + 0.5).toNumber();
@@ -345,7 +387,7 @@ class ApexRingView extends WatchUi.WatchFace {
         var val = pair[1] as String;
         if (lbl.length() == 0 && val.length() == 0) { return; }
 
-        var fontLbl = (_w >= 360) ? Graphics.FONT_XTINY : Graphics.FONT_XTINY;
+        var fontLbl = Graphics.FONT_XTINY;
         var fontVal = boldValue ? Graphics.FONT_TINY : fontLbl;
 
         dc.setColor(_centerTextColor, Graphics.COLOR_TRANSPARENT);

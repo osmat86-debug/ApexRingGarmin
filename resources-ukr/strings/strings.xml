@@ -7,8 +7,8 @@
     <string id="SetAccentColor">Колір хвилин і поділок</string>
     <string id="SetRingTextColor">Колір тексту по колу</string>
     <string id="SetCenterTextColor">Колір центрального тексту</string>
-    <string id="SetGauge1Color">Колір верхньої шкали</string>
-    <string id="SetGauge2Color">Колір нижньої шкали</string>
+    <string id="SetGauge1Color">Колір верхнього прогрес-бару</string>
+    <string id="SetGauge2Color">Колір нижнього прогрес-бару</string>
     <string id="SetLeadingZero">Ведучий нуль для годин</string>
     <string id="SetPressureUnit">Одиниці тиску</string>
     <string id="SetDialLang">Мова циферблата</string>
@@ -24,8 +24,21 @@
     <string id="SetOuter6">Зовнішнє поле: ліво (8–10)</string>
     <string id="SetCenterTop">Центральне верхнє поле</string>
     <string id="SetCenterBot">Центральне нижнє поле</string>
-    <string id="SetGauge1">Верхня права шкала</string>
-    <string id="SetGauge2">Нижня права шкала</string>
+
+    <string id="SetGauge1">Верхній прогрес-бар (дані)</string>
+    <string id="SetTopBarSegs">Верхній прогрес-бар: сегменти</string>
+    <string id="SetGauge2">Нижній прогрес-бар (дані)</string>
+    <string id="SetBotBarSegs">Нижній прогрес-бар: сегменти</string>
+    <string id="SetBarStyle">Стиль прогрес-барів</string>
+    <string id="BarStyleFill">Заповнення сегментів + стрілка</string>
+    <string id="BarStyleSingle">Акцент одного сегмента + стрілка</string>
+    <string id="Seg3">3 сегменти</string>
+    <string id="Seg4">4 сегменти</string>
+    <string id="Seg5">5 сегментів</string>
+    <string id="Seg6">6 сегментів</string>
+    <string id="Seg8">8 сегментів</string>
+    <string id="Seg10">10 сегментів</string>
+    <string id="Seg12">12 сегментів</string>
 
     <!-- Кольори -->
     <string id="ColBlack">Чорний</string>
@@ -73,12 +86,13 @@
     <string id="FldNotif">Сповіщення</string>
     <string id="FldOff">Вимкнено (приховати)</string>
 
-    <!-- Шкали кільця -->
+    <!-- Дані прогрес-барів -->
     <string id="GaugeSolarBat">Сонце / Батарея (Авто)</string>
     <string id="GaugeHr">Пульс</string>
     <string id="GaugeBat">Заряд батареї %</string>
     <string id="GaugeSteps">Ціль кроків %</string>
     <string id="GaugeBodyBat">Body Battery</string>
     <string id="GaugeStress">Стрес</string>
-    <string id="GaugeOff">Вимкнено</string>
+    <string id="GaugeCal">Калорії (ціль 2500)</string>
+    <string id="GaugeOff">Вимкнено (сірі сегменти)</string>
 </strings>
