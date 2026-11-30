@@ -57,12 +57,43 @@ HOW TO CUSTOMIZE:
 Open Garmin Connect IQ app on your phone → My Device → My Watch Faces → ApexRing → Settings.
 ```
 
-### What's New (v1.0.0)
+### What's New (v1.1.0)
 ```text
-Initial release:
+v1.1.0:
+- Added full Ukrainian language support (Connect IQ app settings + on-watch labels, dates, and statuses)
+- Added Watchface Language setting: Auto (Watch Language), English, or Українська
+- Built-in Ukrainian Cyrillic curved vector font fallback for MIP / Fenix 6 devices
+
+v1.0.0:
 - 6 curved outer bezel data fields + 2 center data fields (21 data sources each)
 - 2 live inner ring gauges with directional arrows
 - 7 independent color settings
 - AMOLED burn-in safe Always-On Display
-- Support for 60+ round Garmin watches (Fenix 6/7/8, Epix, Forerunner, Venu, Vivoactive, Enduro, MARQ, Descent, Approach)
+- Support for 60+ round Garmin watches
 ```
+
+---
+
+## 3. Опис для Connect IQ Store українською (Українська)
+
+### Короткий опис
+`Чіткий циферблат із 8 налаштовуваними полями по колу й у центрі, 2 живими шкалами, вибором кольорів та українською мовою.`
+
+### Повний опис
+```text
+ApexRing — контрастний тактичний циферблат для круглих годинників Garmin (MIP та AMOLED) з повною підтримкою української мови.
+
+ОСНОВНІ МОЖЛИВОСТІ:
+• Великий двоколірний час — залиті години та контурні хвилини для миттєвої читабельності
+• 6 вигнутих полів по зовнішньому безелю + 6 радіальних поділок
+• 2 центральні поля над і під часом (наприклад, Статус активності та VO2 МАКС)
+• 2 живі кольорові шкали зі стрілками (Сонце/Батарея, Пульс, Ціль кроків, Body Battery, Стрес або Вимкнено)
+• 21 показник для КОЖНОГО поля — Дата, Погода (Макс/Мін), Поточна температура, Сонце %, Пульс, Висота, Кроки, VO2 Max, Статус активності, Заряд %, Дні батареї, Калорії, Дистанція, Body Battery, Стрес, SpO2, Поверхи, Тиск (гПа/мм рт. ст.), Схід/Захід сонця, Пульс у спокої, Сповіщення або Вимкнено
+• 7 незалежних налаштувань кольору
+• Українська та англійська мови (Авто за мовою годинника або ручний вибір у налаштуваннях)
+• Захист від вигоряння AMOLED (Always-On Display зі зміщенням)
+
+ЯК НАЛАШТУВАТИ:
+Відкрийте додаток Garmin Connect IQ на смартфоні → Мій пристрій → Мої циферблати → ApexRing → Налаштування.
+```
+

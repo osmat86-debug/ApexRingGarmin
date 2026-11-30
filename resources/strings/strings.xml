@@ -11,6 +11,10 @@
     <string id="SetGauge2Color">Bottom-Right Gauge Color</string>
     <string id="SetLeadingZero">Leading Zero for Hours</string>
     <string id="SetPressureUnit">Pressure Unit</string>
+    <string id="SetDialLang">Watchface Language</string>
+    <string id="LangAuto">Auto (Watch Language)</string>
+    <string id="LangEn">English</string>
+    <string id="LangUk">Українська</string>
 
     <string id="SetOuter1">Outer Top-Left (10-12h)</string>
     <string id="SetOuter2">Outer Top-Right (12-2h)</string>

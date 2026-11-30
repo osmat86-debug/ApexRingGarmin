@@ -31,6 +31,7 @@ class ApexRingView extends WatchUi.WatchFace {
     // Configurable options & slots
     private var _leadingZero as Boolean = true;
     private var _pressureUnit as Number = 0;
+    private var _dialLang as Number = 0; // 0=Auto, 1=EN, 2=UK
     private var _outerSlots as Array<Number> = [0, 1, 3, 4, 5, 6];
     private var _centerTop as Number = 8;
     private var _centerBot as Number = 7;
@@ -89,6 +90,7 @@ class ApexRingView extends WatchUi.WatchFace {
 
         _leadingZero = getPropBool("LeadingZero", true);
         _pressureUnit = getPropNum("PressureUnit", 0);
+        _dialLang = getPropNum("DialLang", 0);
         _outerSlots = [
             getPropNum("Outer1", 0),
             getPropNum("Outer2", 1),
@@ -101,6 +103,15 @@ class ApexRingView extends WatchUi.WatchFace {
         _centerBot = getPropNum("CenterBot", 7);
         _gauge1 = getPropNum("Gauge1", 0);
         _gauge2 = getPropNum("Gauge2", 1);
+    }
+
+    private function isUkrainian(settings as System.DeviceSettings) as Boolean {
+        if (_dialLang == 2) { return true; }
+        if (_dialLang == 1) { return false; }
+        if (settings has :systemLanguage && System has :LANGUAGE_UKR) {
+            return settings.systemLanguage == System.LANGUAGE_UKR;
+        }
+        return false;
     }
 
     private function getPropNum(key as String, fallback as Number) as Number {
@@ -159,6 +170,7 @@ class ApexRingView extends WatchUi.WatchFace {
 
         var act = ActivityMonitor.getInfo();
         var stats = System.getSystemStats();
+        var isUk = isUkrainian(settings);
 
         // 1. Six radial bezel tick marks
         drawBezelTicks(dc);
@@ -169,7 +181,7 @@ class ApexRingView extends WatchUi.WatchFace {
         for (var i = 0; i < 6; i++) {
             var fId = _outerSlots[i] as Number;
             if (fId == 21) { continue; }
-            var txt = ApexRingData.getFieldString(fId, act, stats, settings, _pressureUnit);
+            var txt = ApexRingData.getFieldString(fId, act, stats, settings, _pressureUnit, isUk);
             if (txt.length() > 0) {
                 var cfg = SECTOR_CFG[i] as Array<Number>;
                 _curved.drawArcText(dc, txt, _cx, _cy, rText, (cfg[0] as Number).toFloat(), (cfg[1] as Number) == 1, _w);
@@ -181,17 +193,17 @@ class ApexRingView extends WatchUi.WatchFace {
         var g2Ratio = ApexRingData.getGaugeRatio(_gauge2, act, stats);
         drawInnerRing(dc, g1Ratio, g2Ratio);
 
-        // 4. Center Top data field (e.g. PRODUCTIVE)
+        // 4. Center Top data field (e.g. PRODUCTIVE / ПРОДУКТИВНО)
         if (_centerTop != 21) {
-            drawCenterField(dc, _centerTop, act, stats, settings, (_cy - _r * 0.43).toNumber(), false);
+            drawCenterField(dc, _centerTop, act, stats, settings, (_cy - _r * 0.43).toNumber(), false, isUk);
         }
 
         // 5. Giant Center Time (Hours SOLID, Minutes OUTLINED)
         drawTimeDigits(dc, hour, min, _cx, _cy, _hourColor, _accentColor, _bgColor, false);
 
-        // 6. Center Bottom data field (e.g. VO2 MAX 55)
+        // 6. Center Bottom data field (e.g. VO2 MAX 55 / VO2 МАКС 55)
         if (_centerBot != 21) {
-            drawCenterField(dc, _centerBot, act, stats, settings, (_cy + _r * 0.43).toNumber(), true);
+            drawCenterField(dc, _centerBot, act, stats, settings, (_cy + _r * 0.43).toNumber(), true, isUk);
         }
     }
 
@@ -325,9 +337,10 @@ class ApexRingView extends WatchUi.WatchFace {
         stats as System.Stats,
         settings as System.DeviceSettings,
         yCenter as Number,
-        boldValue as Boolean
+        boldValue as Boolean,
+        isUk as Boolean
     ) as Void {
-        var pair = ApexRingData.getFieldPair(fieldId, act, stats, settings, _pressureUnit);
+        var pair = ApexRingData.getFieldPair(fieldId, act, stats, settings, _pressureUnit, isUk);
         var lbl = pair[0] as String;
         var val = pair[1] as String;
         if (lbl.length() == 0 && val.length() == 0) { return; }

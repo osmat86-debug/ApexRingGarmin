@@ -13,8 +13,10 @@ import Toybox.Weather;
 // and normalized 0.0..1.0 ratios for the 2 ring gauges.
 module ApexRingData {
 
-    const MONTHS = ["JAN","FEB","MAR","APR","MAY","JUNE","JULY","AUG","SEPT","OCT","NOV","DEC"];
-    const DAYS = ["SUN","MON","TUE","WED","THU","FRI","SAT"];
+    const MONTHS_EN = ["JAN","FEB","MAR","APR","MAY","JUNE","JULY","AUG","SEPT","OCT","NOV","DEC"];
+    const DAYS_EN = ["SUN","MON","TUE","WED","THU","FRI","SAT"];
+    const MONTHS_UK = ["СІЧ","ЛЮТ","БЕР","КВІТ","ТРАВ","ЧЕРВ","ЛИП","СЕРП","ВЕР","ЖОВТ","ЛИСТ","ГРУД"];
+    const DAYS_UK = ["НД","ПН","ВТ","СР","ЧТ","ПТ","СБ"];
 
     // Returns [label, value] so center fields can style label & value distinctly,
     // while outer radial fields join them with a space.
@@ -23,68 +25,74 @@ module ApexRingData {
         act as ActivityMonitor.Info,
         stats as System.Stats,
         settings as System.DeviceSettings,
-        pressureUnit as Number
+        pressureUnit as Number,
+        isUk as Boolean
     ) as Array<String> {
         if (id == 0) {
             var info = Gregorian.info(Time.now(), Time.FORMAT_SHORT);
             var m = (info.month as Number) - 1;
             var d = info.day as Number;
             var dow = (info.day_of_week as Number) - 1;
-            var mStr = (m >= 0 && m < 12) ? (MONTHS[m] as String) : "";
-            var dStr = (dow >= 0 && dow < 7) ? (DAYS[dow] as String) : "";
+            var months = isUk ? MONTHS_UK : MONTHS_EN;
+            var days = isUk ? DAYS_UK : DAYS_EN;
+            var mStr = (m >= 0 && m < 12) ? (months[m] as String) : "";
+            var dStr = (dow >= 0 && dow < 7) ? (days[dow] as String) : "";
             return [mStr + " " + dStr, d.toString()];
         } else if (id == 1) {
-            return getWeatherHiLo(settings);
+            return getWeatherHiLo(settings, isUk);
         } else if (id == 2) {
-            return ["TEMP", getCurrentTemp(settings)];
+            return [isUk ? "ТЕМП" : "TEMP", getCurrentTemp(settings)];
         } else if (id == 3) {
-            return ["SOLAR", getSolarText(stats)];
+            return [isUk ? "СОНЦЕ" : "SOLAR", getSolarText(stats)];
         } else if (id == 4) {
-            return ["HR", getHeartRateText()];
+            return [isUk ? "ПУЛЬС" : "HR", getHeartRateText()];
         } else if (id == 5) {
-            return ["ALT", getAltitudeText(settings)];
+            return [isUk ? "ВИС" : "ALT", getAltitudeText(settings)];
         } else if (id == 6) {
             var steps = (act.steps != null) ? (act.steps as Number) : 0;
-            return ["STEPS", steps.toString()];
+            return [isUk ? "КРОКИ" : "STEPS", steps.toString()];
         } else if (id == 7) {
-            return ["VO2 MAX", getVO2MaxText()];
+            return [isUk ? "VO2 МАКС" : "VO2 MAX", getVO2MaxText()];
         } else if (id == 8) {
-            return [getActivityStatus(act), ""];
+            return [getActivityStatus(act, isUk), ""];
         } else if (id == 9) {
             var bat = (stats.battery + 0.5).toNumber();
-            return ["BAT", bat.toString() + "%"];
+            return [isUk ? "ЗАРЯД" : "BAT", bat.toString() + "%"];
         } else if (id == 10) {
+            var unitD = isUk ? "Д" : "D";
             if (stats has :batteryInDays && stats.batteryInDays != null) {
-                return ["BAT", (stats.batteryInDays as Float).format("%.0f") + "D"];
+                return [isUk ? "ЗАРЯД" : "BAT", (stats.batteryInDays as Float).format("%.0f") + unitD];
             }
-            return ["BAT", "--D"];
+            return [isUk ? "ЗАРЯД" : "BAT", "--" + unitD];
         } else if (id == 11) {
             var cal = (act.calories != null) ? (act.calories as Number) : 0;
-            return ["CAL", cal.toString()];
+            return [isUk ? "ККАЛ" : "CAL", cal.toString()];
         } else if (id == 12) {
             var metric = settings.distanceUnits == System.UNIT_METRIC;
             var dist = (act.distance != null) ? (act.distance as Number) : 0;
             var d = metric ? (dist / 100000.0) : (dist / 160934.4);
-            return ["DIST", d.format("%.1f") + (metric ? "K" : "M")];
+            var u = isUk ? (metric ? "К" : "М") : (metric ? "K" : "M");
+            return [isUk ? "ДИСТ" : "DIST", d.format("%.1f") + u];
         } else if (id == 13) {
-            return ["BODY", getBodyBatteryText()];
+            return [isUk ? "ЕНЕРГ" : "BODY", getBodyBatteryText()];
         } else if (id == 14) {
-            return ["STRESS", getStressText()];
+            return [isUk ? "СТРЕС" : "STRESS", getStressText()];
         } else if (id == 15) {
             return ["SPO2", getSpO2Text()];
         } else if (id == 16) {
+            var flrLbl = isUk ? "ПОВ" : "FLR";
             if (act has :floorsClimbed && act.floorsClimbed != null) {
-                return ["FLR", (act.floorsClimbed as Number).toString()];
+                return [flrLbl, (act.floorsClimbed as Number).toString()];
             }
-            return ["FLR", "--"];
+            return [flrLbl, "--"];
         } else if (id == 17) {
-            return ["BAR", getPressureText(pressureUnit)];
+            return [isUk ? "ТИСК" : "BAR", getPressureText(pressureUnit)];
         } else if (id == 18) {
-            return getNextSunPair(settings);
+            return getNextSunPair(settings, isUk);
         } else if (id == 19) {
-            return ["RHR", getRestingHRText()];
+            return [isUk ? "СПОК" : "RHR", getRestingHRText()];
         } else if (id == 20) {
-            return ["MSG", settings.notificationCount.toString()];
+            return [isUk ? "ПОВІД" : "MSG", settings.notificationCount.toString()];
         }
         return ["", ""];
     }
@@ -94,10 +102,11 @@ module ApexRingData {
         act as ActivityMonitor.Info,
         stats as System.Stats,
         settings as System.DeviceSettings,
-        pressureUnit as Number
+        pressureUnit as Number,
+        isUk as Boolean
     ) as String {
         if (id == 21) { return ""; }
-        var pair = getFieldPair(id, act, stats, settings, pressureUnit);
+        var pair = getFieldPair(id, act, stats, settings, pressureUnit, isUk);
         var a = pair[0] as String;
         var b = pair[1] as String;
         if (a.length() == 0) { return b; }
@@ -151,7 +160,7 @@ module ApexRingData {
         return val;
     }
 
-    function getActivityStatus(act as ActivityMonitor.Info) as String {
+    function getActivityStatus(act as ActivityMonitor.Info, isUk as Boolean) as String {
         var steps = (act.steps != null) ? (act.steps as Number) : 0;
         var goal = (act.stepGoal != null && (act.stepGoal as Number) > 0) ? (act.stepGoal as Number) : 10000;
         var ratio = steps.toFloat() / goal.toFloat();
@@ -160,10 +169,10 @@ module ApexRingData {
             var am = act.activeMinutesWeek;
             if (am != null) { weekMin = am.total; }
         }
-        if (ratio >= 0.85 || weekMin >= 150) { return "PRODUCTIVE"; }
-        if (ratio >= 0.45 || weekMin >= 75) { return "MAINTAINING"; }
-        if (ratio >= 0.15 || weekMin >= 20) { return "ACTIVE"; }
-        return "RECOVERY";
+        if (ratio >= 0.85 || weekMin >= 150) { return isUk ? "ПРОДУКТИВНО" : "PRODUCTIVE"; }
+        if (ratio >= 0.45 || weekMin >= 75) { return isUk ? "ПІДТРИМКА" : "MAINTAINING"; }
+        if (ratio >= 0.15 || weekMin >= 20) { return isUk ? "АКТИВНО" : "ACTIVE"; }
+        return isUk ? "ВІДНОВЛЕННЯ" : "RECOVERY";
     }
 
     function convertTemp(c as Numeric, settings as System.DeviceSettings) as Number {
@@ -174,7 +183,9 @@ module ApexRingData {
         return (t >= 0) ? (t + 0.5).toNumber() : (t - 0.5).toNumber();
     }
 
-    function getWeatherHiLo(settings as System.DeviceSettings) as Array<String> {
+    function getWeatherHiLo(settings as System.DeviceSettings, isUk as Boolean) as Array<String> {
+        var hiLbl = isUk ? "В " : "H ";
+        var loLbl = isUk ? "Н " : "L ";
         if (Toybox has :Weather) {
             var cc = Weather.getCurrentConditions();
             var hi = null as Numeric?;
@@ -192,13 +203,13 @@ module ApexRingData {
                 }
             }
             if (hi != null && lo != null) {
-                return ["H " + convertTemp(hi, settings).toString(), "L " + convertTemp(lo, settings).toString()];
+                return [hiLbl + convertTemp(hi, settings).toString(), loLbl + convertTemp(lo, settings).toString()];
             }
             if (cc != null && cc.temperature != null) {
-                return ["TEMP", convertTemp(cc.temperature as Numeric, settings).toString() + "*"];
+                return [isUk ? "ТЕМП" : "TEMP", convertTemp(cc.temperature as Numeric, settings).toString() + "*"];
             }
         }
-        return ["H --", "L --"];
+        return [hiLbl + "--", loLbl + "--"];
     }
 
     function getCurrentTemp(settings as System.DeviceSettings) as String {
@@ -336,7 +347,9 @@ module ApexRingData {
         return h.format("%02d") + ":" + (info.min as Number).format("%02d");
     }
 
-    function getNextSunPair(settings as System.DeviceSettings) as Array<String> {
+    function getNextSunPair(settings as System.DeviceSettings, isUk as Boolean) as Array<String> {
+        var srLbl = isUk ? "СХ" : "SR";
+        var ssLbl = isUk ? "ЗХ" : "SS";
         var loc = null as Position.Location?;
         if (Toybox has :Weather) {
             var cc = Weather.getCurrentConditions();
@@ -355,18 +368,18 @@ module ApexRingData {
             var sr = Weather.getSunrise(loc, now);
             var ss = Weather.getSunset(loc, now);
             if (sr != null && sr.greaterThan(now)) {
-                return ["SR", formatMoment(sr, settings.is24Hour)];
+                return [srLbl, formatMoment(sr, settings.is24Hour)];
             }
             if (ss != null && ss.greaterThan(now)) {
-                return ["SS", formatMoment(ss, settings.is24Hour)];
+                return [ssLbl, formatMoment(ss, settings.is24Hour)];
             }
             var tomorrow = now.add(new Time.Duration(86400));
             var nextSr = Weather.getSunrise(loc, tomorrow);
             if (nextSr != null) {
-                return ["SR", formatMoment(nextSr, settings.is24Hour)];
+                return [srLbl, formatMoment(nextSr, settings.is24Hour)];
             }
         }
-        return ["SUN", "--:--"];
+        return [isUk ? "СОН" : "SUN", "--:--"];
     }
 
     function getRestingHRText() as String {

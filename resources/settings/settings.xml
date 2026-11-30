@@ -104,6 +104,14 @@
         </settingConfig>
     </setting>
 
+    <setting propertyKey="@Properties.DialLang" title="@Strings.SetDialLang">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.LangAuto</listEntry>
+            <listEntry value="1">@Strings.LangEn</listEntry>
+            <listEntry value="2">@Strings.LangUk</listEntry>
+        </settingConfig>
+    </setting>
+
     <setting propertyKey="@Properties.Outer1" title="@Strings.SetOuter1">
         <settingConfig type="list">
             <listEntry value="0">@Strings.FldDate</listEntry>

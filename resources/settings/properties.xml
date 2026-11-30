@@ -8,6 +8,7 @@
     <property id="Gauge2Color" type="number">43775</property>
     <property id="LeadingZero" type="boolean">true</property>
     <property id="PressureUnit" type="number">0</property>
+    <property id="DialLang" type="number">0</property>
 
     <property id="Outer1" type="number">0</property>
     <property id="Outer2" type="number">1</property>
