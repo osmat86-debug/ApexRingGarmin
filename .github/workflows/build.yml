@@ -1,0 +1,94 @@
+name: Build Garmin Watchface (.prg & .iq)
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      device:
+        description: "Garmin device ID for .prg sideload build"
+        required: false
+        default: "fenix6xpro"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build ApexRing (${{ inputs.device || 'fenix6xpro' }} + .iq)
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/matco/connectiq-tester@sha256:64958e8fd2925d0c4986d72a9aa9d8e2101297a881354aab0118be2f1dc22105
+    steps:
+      - name: Install git
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git ca-certificates
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Prepare developer key
+        env:
+          GARMIN_DEVELOPER_KEY_B64: ${{ secrets.GARMIN_DEVELOPER_KEY_B64 }}
+        run: |
+          if [ -n "$GARMIN_DEVELOPER_KEY_B64" ]; then
+            echo "$GARMIN_DEVELOPER_KEY_B64" | base64 -d > /tmp/developer_key.der
+            echo "Using repository secret GARMIN_DEVELOPER_KEY_B64"
+          else
+            openssl genrsa -out /tmp/developer_key.pem 4096
+            openssl pkcs8 -topk8 -inform PEM -outform DER \
+              -in /tmp/developer_key.pem -out /tmp/developer_key.der -nocrypt
+            echo "::warning::GARMIN_DEVELOPER_KEY_B64 secret is not set; using a temporary signing key (OK for USB .prg sideload, set secret before uploading .iq to Connect IQ Store)."
+          fi
+
+      - name: Compile .prg (USB sideload)
+        env:
+          HOME: /root
+          DEVICE: ${{ inputs.device || 'fenix6xpro' }}
+        run: |
+          mkdir -p bin
+          /connectiq/bin/monkeyc \
+            -f monkey.jungle \
+            -d "$DEVICE" \
+            -o "bin/ApexRing-${DEVICE}.prg" \
+            -y /tmp/developer_key.der \
+            -w -l 2 -O 2
+          ls -lh "bin/ApexRing-${DEVICE}.prg"
+
+      - name: Export .iq (Connect IQ Store / Beta App)
+        env:
+          HOME: /root
+        run: |
+          mkdir -p bin
+          /connectiq/bin/monkeyc \
+            -e \
+            -f monkey.jungle \
+            -o "bin/ApexRing.iq" \
+            -y /tmp/developer_key.der \
+            -r -w -l 2 -O 2
+          ls -lh "bin/ApexRing.iq"
+
+      - name: Upload .prg artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ApexRing-${{ inputs.device || 'fenix6xpro' }}-prg
+          path: bin/ApexRing-*.prg
+          retention-days: 30
+
+      - name: Upload .iq artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ApexRing-ConnectIQ-iq
+          path: bin/ApexRing.iq
+          retention-days: 30
+
+      - name: Publish GitHub Release (on tag v*)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            bin/ApexRing-*.prg
+            bin/ApexRing.iq

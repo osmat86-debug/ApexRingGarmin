@@ -1,0 +1,197 @@
+import Toybox.Graphics;
+import Toybox.Lang;
+import Toybox.Math;
+
+// Draws crisp curved text along a circular arc.
+// Uses native Graphics.Dc.drawRadialText + VectorFont on supported devices (API 4.2+),
+// and falls back to a lightweight rotated vector stroke font on MIP / older devices (API 3.2+).
+class ApexRingCurvedText {
+
+    private var _vFont as Graphics.VectorFont?;
+    private var _hasRadial as Boolean = false;
+    private var _strokes as Dictionary<Char, Array<Number> >;
+
+    function initialize() {
+        // Compact 4x6 vector stroke font: each Number encodes (x0<<12)|(y0<<8)|(x1<<4)|y1
+        // where x in 0..4 (left to right), y in 0..6 (top to bottom)
+        _strokes = {
+            '0' => [0x1030, 0x3041, 0x4145, 0x4536, 0x3616, 0x1605, 0x0501, 0x0110],
+            '1' => [0x1120, 0x2026, 0x1636],
+            '2' => [0x0110, 0x1030, 0x3041, 0x4142, 0x4206, 0x0646],
+            '3' => [0x0110, 0x1030, 0x3041, 0x4142, 0x4233, 0x3313, 0x3344, 0x4445, 0x4536, 0x3616, 0x1605],
+            '4' => [0x3630, 0x3004, 0x0444],
+            '5' => [0x4000, 0x0003, 0x0333, 0x3344, 0x4445, 0x4536, 0x3616, 0x1605],
+            '6' => [0x3010, 0x1001, 0x0105, 0x0516, 0x1636, 0x3645, 0x4544, 0x4433, 0x3303],
+            '7' => [0x0040, 0x4016],
+            '8' => [0x1030, 0x3041, 0x4142, 0x4233, 0x3313, 0x1302, 0x0201, 0x0110, 0x1304, 0x0405, 0x0516, 0x1636, 0x3645, 0x4544, 0x4433],
+            '9' => [0x4313, 0x1302, 0x0201, 0x0110, 0x1030, 0x3041, 0x4145, 0x4536, 0x3616],
+            'A' => [0x0620, 0x2046, 0x1434],
+            'B' => [0x0006, 0x0030, 0x3041, 0x4142, 0x4233, 0x3303, 0x3344, 0x4445, 0x4536, 0x3606],
+            'C' => [0x4130, 0x3010, 0x1001, 0x0105, 0x0516, 0x1636, 0x3645],
+            'D' => [0x0006, 0x0020, 0x2042, 0x4244, 0x4426, 0x2606],
+            'E' => [0x4000, 0x0006, 0x0646, 0x0333],
+            'F' => [0x4000, 0x0006, 0x0333],
+            'G' => [0x4130, 0x3010, 0x1001, 0x0105, 0x0516, 0x1636, 0x3645, 0x4543, 0x4323],
+            'H' => [0x0006, 0x4046, 0x0343],
+            'I' => [0x1030, 0x2026, 0x1636],
+            'J' => [0x4045, 0x4536, 0x3616, 0x1605],
+            'K' => [0x0006, 0x4003, 0x1346],
+            'L' => [0x0006, 0x0646],
+            'M' => [0x0600, 0x0023, 0x2340, 0x4046],
+            'N' => [0x0600, 0x0046, 0x4640],
+            'O' => [0x1030, 0x3041, 0x4145, 0x4536, 0x3616, 0x1605, 0x0501, 0x0110],
+            'P' => [0x0600, 0x0030, 0x3041, 0x4142, 0x4233, 0x3303],
+            'Q' => [0x1030, 0x3041, 0x4145, 0x4536, 0x3616, 0x1605, 0x0501, 0x0110, 0x2446],
+            'R' => [0x0600, 0x0030, 0x3041, 0x4142, 0x4233, 0x3303, 0x2346],
+            'S' => [0x4130, 0x3010, 0x1001, 0x0102, 0x0213, 0x1333, 0x3344, 0x4445, 0x4536, 0x3616, 0x1605],
+            'T' => [0x0040, 0x2026],
+            'U' => [0x0005, 0x0516, 0x1636, 0x3645, 0x4540],
+            'V' => [0x0026, 0x2640],
+            'W' => [0x0006, 0x0624, 0x2446, 0x4640],
+            'X' => [0x0046, 0x4006],
+            'Y' => [0x0023, 0x4023, 0x2326],
+            'Z' => [0x0040, 0x4006, 0x0646],
+            '%' => [0x0111, 0x1112, 0x1202, 0x0201, 0x0640, 0x3444, 0x4445, 0x4535, 0x3534],
+            '-' => [0x1333],
+            '.' => [0x2526],
+            ':' => [0x2122, 0x2425],
+            '/' => [0x0640],
+            '*' => [0x1030, 0x3032, 0x3212, 0x1210],
+            '+' => [0x2125, 0x0343],
+            ' ' => []
+        } as Dictionary<Char, Array<Number> >;
+    }
+
+    function initFont(screenW as Number) as Void {
+        _vFont = null;
+        _hasRadial = false;
+        if (Graphics has :getVectorFont && Graphics has :RADIAL_TEXT_DIRECTION_CLOCKWISE) {
+            var sz = ((screenW * 0.054) + 0.5).toNumber();
+            if (sz < 14) { sz = 14; }
+            try {
+                _vFont = Graphics.getVectorFont({
+                    :face => ["RobotoCondensedBold", "RobotoRegular", "BionicBold"],
+                    :size => sz
+                });
+                if (_vFont != null) {
+                    _hasRadial = true;
+                }
+            } catch (e) {
+                _vFont = null;
+                _hasRadial = false;
+            }
+        }
+    }
+
+    // centerDeg: standard math degrees (0=3h, 90=12h, 180=9h, 270=6h)
+    // clockwise: true = tops of letters face outward; false = tops of letters face inward (bottom upright)
+    function drawArcText(
+        dc as Graphics.Dc,
+        text as String,
+        cx as Number,
+        cy as Number,
+        radius as Float,
+        centerDeg as Float,
+        clockwise as Boolean,
+        screenW as Number
+    ) as Void {
+        if (text.length() == 0) { return; }
+
+        if (_hasRadial && _vFont != null && dc has :drawRadialText) {
+            var dir = clockwise
+                ? Graphics.RADIAL_TEXT_DIRECTION_CLOCKWISE
+                : Graphics.RADIAL_TEXT_DIRECTION_COUNTER_CLOCKWISE;
+            var radText = text;
+            // Replace ASCII '*' placeholder with degree symbol for native vector font
+            if (radText.find("*") != null) {
+                radText = replaceStar(radText);
+            }
+            dc.drawRadialText(
+                cx,
+                cy,
+                _vFont as Graphics.VectorFont,
+                radText,
+                Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER,
+                centerDeg.toNumber(),
+                radius.toNumber(),
+                dir
+            );
+            return;
+        }
+
+        // Fallback: crisp rotated vector stroke font for MIP / API 3.2+ devices
+        var chars = text.toCharArray();
+        var n = chars.size();
+        var charH = screenW * 0.044;
+        var charW = charH * 0.62;
+        var stepArc = charW * 1.38;
+        // Clamp angular span to <= 48 degrees so text stays cleanly between the 60-degree ticks
+        var maxArcLen = radius * (48.0 * Math.PI / 180.0);
+        if (n * stepArc > maxArcLen && n > 0) {
+            var scale = maxArcLen / (n * stepArc);
+            stepArc *= scale;
+            charW *= scale;
+            charH *= scale;
+        }
+
+        var dTheta = stepArc / radius; // radians per character
+        var centerRad = centerDeg * Math.PI / 180.0;
+        var penW = (screenW >= 360) ? 3 : 2;
+        dc.setPenWidth(penW);
+
+        for (var i = 0; i < n; i++) {
+            var ch = chars[i];
+            var segs = _strokes[ch];
+            if (segs == null || segs.size() == 0) { continue; }
+
+            var offset = (i - (n - 1) / 2.0) * dTheta;
+            // Clockwise along circle decreases math angle; counter-clockwise increases math angle
+            var theta = clockwise ? (centerRad - offset) : (centerRad + offset);
+
+            var cosT = Math.cos(theta);
+            var sinT = Math.sin(theta);
+
+            // Unit radial outward vector in screen coords (y down): (cosT, -sinT)
+            // Unit tangent vector along reading direction:
+            //   clockwise:        (sinT, cosT)
+            //   counter-clockwise: (-sinT, -cosT)
+            var tx = clockwise ? sinT : -sinT;
+            var ty = clockwise ? cosT : -cosT;
+            // Unit "up" vector for glyph (y=0 is top, y=6 is bottom):
+            //   clockwise:        outward (cosT, -sinT)
+            //   counter-clockwise: inward (-cosT, sinT)
+            var ux = clockwise ? cosT : -cosT;
+            var uy = clockwise ? -sinT : sinT;
+
+            var bx = cx + radius * cosT;
+            var by = cy - radius * sinT;
+
+            for (var s = 0; s < segs.size(); s++) {
+                var code = segs[s] as Number;
+                var x0 = ((code >> 12) & 0xF) - 2.0;
+                var y0 = 3.0 - ((code >> 8) & 0xF);
+                var x1 = ((code >> 4) & 0xF) - 2.0;
+                var y1 = 3.0 - (code & 0xF);
+
+                var lx0 = (x0 / 4.0) * charW;
+                var ly0 = (y0 / 6.0) * charH;
+                var lx1 = (x1 / 4.0) * charW;
+                var ly1 = (y1 / 6.0) * charH;
+
+                var px0 = (bx + lx0 * tx + ly0 * ux + 0.5).toNumber();
+                var py0 = (by + lx0 * ty + ly0 * uy + 0.5).toNumber();
+                var px1 = (bx + lx1 * tx + ly1 * ux + 0.5).toNumber();
+                var py1 = (by + lx1 * ty + ly1 * uy + 0.5).toNumber();
+
+                dc.drawLine(px0, py0, px1, py1);
+            }
+        }
+        dc.setPenWidth(1);
+    }
+
+    private function replaceStar(s as String) as String {
+        var idx = s.find("*");
+        if (idx == null) { return s; }
+        return s.substring(0, idx) + "°" + s.substring(idx + 1, s.length());
+    }
+}

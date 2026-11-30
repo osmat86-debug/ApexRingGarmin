@@ -1,0 +1,23 @@
+<properties>
+    <property id="BgColor" type="number">0</property>
+    <property id="HourColor" type="number">16777215</property>
+    <property id="AccentColor" type="number">16711680</property>
+    <property id="RingTextColor" type="number">16777215</property>
+    <property id="CenterTextColor" type="number">16777215</property>
+    <property id="Gauge1Color" type="number">11206485</property>
+    <property id="Gauge2Color" type="number">43775</property>
+    <property id="LeadingZero" type="boolean">true</property>
+    <property id="PressureUnit" type="number">0</property>
+
+    <property id="Outer1" type="number">0</property>
+    <property id="Outer2" type="number">1</property>
+    <property id="Outer3" type="number">3</property>
+    <property id="Outer4" type="number">4</property>
+    <property id="Outer5" type="number">5</property>
+    <property id="Outer6" type="number">6</property>
+    <property id="CenterTop" type="number">8</property>
+    <property id="CenterBot" type="number">7</property>
+
+    <property id="Gauge1" type="number">0</property>
+    <property id="Gauge2" type="number">1</property>
+</properties>

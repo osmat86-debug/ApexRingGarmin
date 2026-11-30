@@ -1,0 +1,80 @@
+<strings>
+    <string id="AppName">ApexRing</string>
+
+    <!-- Settings titles -->
+    <string id="SetBgColor">Background Color</string>
+    <string id="SetHourColor">Hours Color (Solid)</string>
+    <string id="SetAccentColor">Minutes &amp; Ticks Color</string>
+    <string id="SetRingTextColor">Bezel Text Color</string>
+    <string id="SetCenterTextColor">Center Text Color</string>
+    <string id="SetGauge1Color">Top-Right Gauge Color</string>
+    <string id="SetGauge2Color">Bottom-Right Gauge Color</string>
+    <string id="SetLeadingZero">Leading Zero for Hours</string>
+    <string id="SetPressureUnit">Pressure Unit</string>
+
+    <string id="SetOuter1">Outer Top-Left (10-12h)</string>
+    <string id="SetOuter2">Outer Top-Right (12-2h)</string>
+    <string id="SetOuter3">Outer Right (2-4h)</string>
+    <string id="SetOuter4">Outer Bottom-Right (4-6h)</string>
+    <string id="SetOuter5">Outer Bottom-Left (6-8h)</string>
+    <string id="SetOuter6">Outer Left (8-10h)</string>
+    <string id="SetCenterTop">Center Top Field</string>
+    <string id="SetCenterBot">Center Bottom Field</string>
+    <string id="SetGauge1">Top-Right Ring Gauge</string>
+    <string id="SetGauge2">Bottom-Right Ring Gauge</string>
+
+    <!-- Colors -->
+    <string id="ColBlack">Black</string>
+    <string id="ColDkBlue">Dark Navy</string>
+    <string id="ColDkGray">Dark Gray</string>
+    <string id="ColWhite">White</string>
+    <string id="ColSilver">Silver</string>
+    <string id="ColRed">Red</string>
+    <string id="ColCrimson">Crimson</string>
+    <string id="ColOrange">Orange</string>
+    <string id="ColYellow">Yellow</string>
+    <string id="ColLime">Lime Green</string>
+    <string id="ColGreen">Green</string>
+    <string id="ColCyan">Sky Cyan</string>
+    <string id="ColAqua">Aqua</string>
+    <string id="ColBlue">Blue</string>
+    <string id="ColPurple">Purple</string>
+    <string id="ColPink">Pink</string>
+
+    <!-- Pressure -->
+    <string id="PressHpa">hPa (mbar)</string>
+    <string id="PressMmhg">mmHg</string>
+
+    <!-- Data fields (22 options) -->
+    <string id="FldDate">Date (MONTH DOW DD)</string>
+    <string id="FldWeatherHL">Weather Hi/Lo</string>
+    <string id="FldWeatherTemp">Weather Current Temp</string>
+    <string id="FldSolar">Solar Intensity %</string>
+    <string id="FldHr">Heart Rate</string>
+    <string id="FldAlt">Altitude</string>
+    <string id="FldSteps">Steps</string>
+    <string id="FldVo2">VO2 Max</string>
+    <string id="FldStatus">Activity Status</string>
+    <string id="FldBat">Battery %</string>
+    <string id="FldBatDays">Battery Days</string>
+    <string id="FldCal">Calories</string>
+    <string id="FldDist">Distance</string>
+    <string id="FldBodyBat">Body Battery</string>
+    <string id="FldStress">Stress</string>
+    <string id="FldSpo2">Pulse Ox (SpO2)</string>
+    <string id="FldFloors">Floors Climbed</string>
+    <string id="FldPress">Barometric Pressure</string>
+    <string id="FldSun">Sunrise / Sunset</string>
+    <string id="FldRhr">Resting HR</string>
+    <string id="FldNotif">Notifications</string>
+    <string id="FldOff">Off (Hidden)</string>
+
+    <!-- Ring gauges -->
+    <string id="GaugeSolarBat">Solar / Battery (Auto)</string>
+    <string id="GaugeHr">Heart Rate</string>
+    <string id="GaugeBat">Battery %</string>
+    <string id="GaugeSteps">Steps Goal %</string>
+    <string id="GaugeBodyBat">Body Battery</string>
+    <string id="GaugeStress">Stress</string>
+    <string id="GaugeOff">Off</string>
+</strings>
