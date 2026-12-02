@@ -1,5 +1,6 @@
 import Toybox.Activity;
 import Toybox.ActivityMonitor;
+import Toybox.Application.Storage;
 import Toybox.Lang;
 import Toybox.Position;
 import Toybox.SensorHistory;
@@ -9,14 +10,68 @@ import Toybox.Time.Gregorian;
 import Toybox.UserProfile;
 import Toybox.Weather;
 
-// Provides formatted strings for all 22 configurable watchface fields
-// and normalized 0.0..1.0 ratios for the 2 ring gauges.
+// Provides formatted strings for all 25 configurable watchface fields
+// (including OpenWeatherMap conditions, humidity, and wind) and 8 ring gauge providers.
 module ApexRingData {
 
     const MONTHS_EN = ["JAN","FEB","MAR","APR","MAY","JUNE","JULY","AUG","SEPT","OCT","NOV","DEC"];
     const DAYS_EN = ["SUN","MON","TUE","WED","THU","FRI","SAT"];
     const MONTHS_UK = ["СІЧ","ЛЮТ","БЕР","КВІТ","ТРАВ","ЧЕРВ","ЛИП","СЕРП","ВЕР","ЖОВТ","ЛИСТ","ГРУД"];
     const DAYS_UK = ["НД","ПН","ВТ","СР","ЧТ","ПТ","СБ"];
+
+    // Saves latest known GPS/weather coordinates to Storage for the background OpenWeatherMap service
+    function updateSavedLocation() as Void {
+        var loc = null as Position.Location?;
+        var ai = Activity.getActivityInfo();
+        if (ai != null && ai.currentLocation != null) {
+            loc = ai.currentLocation;
+        }
+        if (loc == null && Toybox has :Weather) {
+            var cc = Weather.getCurrentConditions();
+            if (cc != null && cc.observationLocationPosition != null) {
+                loc = cc.observationLocationPosition;
+            }
+        }
+        if (loc != null) {
+            var deg = loc.toDegrees();
+            if (deg != null && deg.size() >= 2) {
+                var lat = deg[0].toFloat();
+                var lon = deg[1].toFloat();
+                if (lat != 0.0 || lon != 0.0) {
+                    var oldLat = Storage.getValue("OwmLat");
+                    var oldLon = Storage.getValue("OwmLon");
+                    var needSave = !(oldLat instanceof Float) || !(oldLon instanceof Float);
+                    if (!needSave) {
+                        var dLat = lat - (oldLat as Float);
+                        var dLon = lon - (oldLon as Float);
+                        if (dLat < 0.0) { dLat = -dLat; }
+                        if (dLon < 0.0) { dLon = -dLon; }
+                        if (dLat > 0.02 || dLon > 0.02) { needSave = true; }
+                    }
+                    if (needSave) {
+                        Storage.setValue("OwmLat", lat);
+                        Storage.setValue("OwmLon", lon);
+                    }
+                }
+            }
+        }
+    }
+
+    function getFreshOwm() as Dictionary? {
+        try {
+            var d = Storage.getValue("OwmData");
+            if (d instanceof Dictionary) {
+                var ts = d["ts"];
+                if (ts instanceof Number) {
+                    // Valid for up to 3 hours (10800s)
+                    if (Time.now().value() - ts <= 10800) {
+                        return d;
+                    }
+                }
+            }
+        } catch (e) {}
+        return null;
+    }
 
     // Returns [label, value] so center fields can style label & value distinctly,
     // while outer radial fields join them with a space.
@@ -42,6 +97,12 @@ module ApexRingData {
             return getWeatherHiLo(settings, isUk);
         } else if (id == 2) {
             return [isUk ? "ТЕМП" : "TEMP", getCurrentTemp(settings)];
+        } else if (id == 22) {
+            return getWeatherConditionPair(settings, isUk);
+        } else if (id == 23) {
+            return [isUk ? "ВОЛ" : "HUM", getHumidityText()];
+        } else if (id == 24) {
+            return [isUk ? "ВІТ" : "WIND", getWindText(isUk)];
         } else if (id == 3) {
             return [isUk ? "СОНЦЕ" : "SOLAR", getSolarText(stats)];
         } else if (id == 4) {
@@ -186,9 +247,20 @@ module ApexRingData {
         return (t >= 0) ? (t + 0.5).toNumber() : (t - 0.5).toNumber();
     }
 
+    function isNum(v as Object?) as Boolean {
+        return (v instanceof Number || v instanceof Float || v instanceof Double);
+    }
+
     function getWeatherHiLo(settings as System.DeviceSettings, isUk as Boolean) as Array<String> {
         var hiLbl = isUk ? "В " : "H ";
         var loLbl = isUk ? "Н " : "L ";
+        var owm = getFreshOwm();
+        if (owm != null && isNum(owm["hi"]) && isNum(owm["lo"])) {
+            return [
+                hiLbl + convertTemp(owm["hi"] as Numeric, settings).toString(),
+                loLbl + convertTemp(owm["lo"] as Numeric, settings).toString()
+            ];
+        }
         if (Toybox has :Weather) {
             var cc = Weather.getCurrentConditions();
             var hi = null as Numeric?;
@@ -216,6 +288,10 @@ module ApexRingData {
     }
 
     function getCurrentTemp(settings as System.DeviceSettings) as String {
+        var owm = getFreshOwm();
+        if (owm != null && isNum(owm["t"])) {
+            return convertTemp(owm["t"] as Numeric, settings).toString() + "*";
+        }
         if (Toybox has :Weather) {
             var cc = Weather.getCurrentConditions();
             if (cc != null && cc.temperature != null) {
@@ -223,6 +299,78 @@ module ApexRingData {
             }
         }
         return "--*";
+    }
+
+    function getWeatherConditionPair(settings as System.DeviceSettings, isUk as Boolean) as Array<String> {
+        var owm = getFreshOwm();
+        if (owm != null && owm["cid"] instanceof Number) {
+            var condStr = owmCodeToText(owm["cid"] as Number, isUk);
+            var tempStr = isNum(owm["t"])
+                ? (convertTemp(owm["t"] as Numeric, settings).toString() + "*")
+                : "--*";
+            return [condStr, tempStr];
+        }
+        if (Toybox has :Weather) {
+            var cc = Weather.getCurrentConditions();
+            if (cc != null) {
+                var cStr = (cc.condition != null) ? garminCondToText(cc.condition as Number, isUk) : (isUk ? "ПОГОДА" : "WEATHER");
+                var tStr = (cc.temperature != null) ? (convertTemp(cc.temperature as Numeric, settings).toString() + "*") : "--*";
+                return [cStr, tStr];
+            }
+        }
+        return [isUk ? "ПОГОДА" : "WEATHER", "--*"];
+    }
+
+    function owmCodeToText(code as Number, isUk as Boolean) as String {
+        if (code >= 200 && code < 300) { return isUk ? "ГРОЗА" : "STORM"; }
+        if (code >= 300 && code < 400) { return isUk ? "МРЯКА" : "DRIZZLE"; }
+        if (code >= 500 && code < 600) { return isUk ? "ДОЩ" : "RAIN"; }
+        if (code >= 600 && code < 700) { return isUk ? "СНІГ" : "SNOW"; }
+        if (code >= 700 && code < 800) { return isUk ? "ТУМАН" : "FOG"; }
+        if (code == 800) { return isUk ? "ЯСНО" : "CLEAR"; }
+        if (code == 801 || code == 802) { return isUk ? "ХМАРНО" : "CLOUDS"; }
+        return isUk ? "ПОХМУРО" : "OVERCAST";
+    }
+
+    function garminCondToText(cond as Number, isUk as Boolean) as String {
+        if (cond == 0 || cond == 23 || cond == 40) { return isUk ? "ЯСНО" : "CLEAR"; }
+        if (cond == 1 || cond == 2 || cond == 22 || cond == 52) { return isUk ? "ХМАРНО" : "CLOUDS"; }
+        if (cond == 20) { return isUk ? "ПОХМУРО" : "OVERCAST"; }
+        if (cond == 3 || cond == 14 || cond == 15 || cond == 24 || cond == 25 || cond == 26 || cond == 27 || cond == 45) { return isUk ? "ДОЩ" : "RAIN"; }
+        if (cond == 4 || cond == 16 || cond == 17 || cond == 43 || cond == 44 || cond == 46 || cond == 47 || cond == 48 || cond == 51) { return isUk ? "СНІГ" : "SNOW"; }
+        if (cond == 6 || cond == 12 || cond == 28 || cond == 41 || cond == 42) { return isUk ? "ГРОЗА" : "STORM"; }
+        if (cond == 8 || cond == 9 || cond == 29 || cond == 30 || cond == 31 || cond == 33 || cond == 39) { return isUk ? "ТУМАН" : "FOG"; }
+        if (cond == 5) { return isUk ? "ВІТЕР" : "WINDY"; }
+        return isUk ? "ХМАРНО" : "CLOUDS";
+    }
+
+    function getHumidityText() as String {
+        var owm = getFreshOwm();
+        if (owm != null && isNum(owm["hum"])) {
+            return (owm["hum"] as Numeric).toNumber().toString() + "%";
+        }
+        if (Toybox has :Weather) {
+            var cc = Weather.getCurrentConditions();
+            if (cc != null && cc has :relativeHumidity && cc.relativeHumidity != null) {
+                return (cc.relativeHumidity as Numeric).toNumber().toString() + "%";
+            }
+        }
+        return "--%";
+    }
+
+    function getWindText(isUk as Boolean) as String {
+        var unit = isUk ? "М/С" : "M/S";
+        var owm = getFreshOwm();
+        if (owm != null && isNum(owm["wnd"])) {
+            return (owm["wnd"] as Numeric).toFloat().format("%.0f") + unit;
+        }
+        if (Toybox has :Weather) {
+            var cc = Weather.getCurrentConditions();
+            if (cc != null && cc has :windSpeed && cc.windSpeed != null) {
+                return (cc.windSpeed as Numeric).toFloat().format("%.0f") + unit;
+            }
+        }
+        return "--" + unit;
     }
 
     function getSolarText(stats as System.Stats) as String {

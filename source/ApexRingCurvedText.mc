@@ -19,6 +19,7 @@ class ApexRingCurvedText {
     private var _lblCol as Number = 0xAAAAAA;
     private var _valCol as Number = 0xFFFFFF;
     private var _descWeight as Number = 0; // 0=Thin, 1=Normal
+    private var _valWeight as Number = 1;  // 0=Normal, 1=Bold, 2=ExtraBold
 
     function initialize() {
         // Compact 4x6 vector stroke font: (x0<<12)|(y0<<8)|(x1<<4)|y1
@@ -104,10 +105,11 @@ class ApexRingCurvedText {
         } as Dictionary<Char, Array<Number> >;
     }
 
-    function setStyle(lblCol as Number, valCol as Number, descWeight as Number) as Void {
+    function setStyle(lblCol as Number, valCol as Number, descWeight as Number, valWeight as Number) as Void {
         _lblCol = lblCol;
         _valCol = valCol;
         _descWeight = descWeight;
+        _valWeight = valWeight;
     }
 
     function initFont(screenW as Number) as Void {
@@ -148,7 +150,7 @@ class ApexRingCurvedText {
     }
 
     // Draws a [label, value] pair along a circular arc with identical height,
-    // separate colors (_lblCol / _valCol), and configurable label weight (_descWeight).
+    // separate colors (_lblCol / _valCol), and configurable label/value weights.
     function drawArcPair(
         dc as Graphics.Dc,
         lbl as String,
@@ -169,7 +171,7 @@ class ApexRingCurvedText {
             var rLbl = replaceStar(lbl);
             var rVal = replaceStar(val);
             var fLbl = ((_descWeight == 1) && _vNorm != null) ? (_vNorm as Graphics.VectorFont) : (_vThin as Graphics.VectorFont);
-            var fVal = _vBold as Graphics.VectorFont;
+            var fVal = ((_valWeight == 0) && _vNorm != null) ? (_vNorm as Graphics.VectorFont) : (_vBold as Graphics.VectorFont);
 
             if (rVal.length() == 0) {
                 dc.setColor(_lblCol, Graphics.COLOR_TRANSPARENT);
@@ -183,6 +185,11 @@ class ApexRingCurvedText {
                 dc.drawRadialText(cx, cy, fVal, rVal,
                     Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER,
                     centerDeg.toNumber(), radius.toNumber(), dir);
+                if (_valWeight == 2) {
+                    dc.drawRadialText(cx, cy, fVal, rVal,
+                        Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER,
+                        centerDeg.toNumber(), radius.toNumber() + 1, dir);
+                }
                 return;
             }
 
@@ -206,10 +213,15 @@ class ApexRingCurvedText {
             dc.drawRadialText(cx, cy, fVal, rVal,
                 Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER,
                 (valDeg + 0.5).toNumber(), radius.toNumber(), dir);
+            if (_valWeight == 2) {
+                dc.drawRadialText(cx, cy, fVal, rVal,
+                    Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER,
+                    (valDeg + 0.5).toNumber(), radius.toNumber() + 1, dir);
+            }
             return;
         }
 
-        // Fallback: rotated vector stroke font with identical height + dual pen widths & colors
+        // Fallback: rotated vector stroke font with identical height + configurable pen widths & colors
         var fullStr = lbl;
         var boldStart = lbl.length();
         if (lbl.length() > 0 && val.length() > 0) {
@@ -238,7 +250,7 @@ class ApexRingCurvedText {
         var dTheta = stepArc / radius;
         var centerRad = centerDeg * Math.PI / 180.0;
         var lblPen = (_descWeight == 1) ? ((screenW >= 360) ? 3 : 2) : ((screenW >= 360) ? 2 : 1);
-        var valPen = (screenW >= 360) ? 4 : 2;
+        var valPen = (screenW >= 360) ? (3 + _valWeight) : (2 + _valWeight);
         var curPen = -1;
         var curCol = -1;
 
@@ -296,7 +308,6 @@ class ApexRingCurvedText {
     }
 
     // Draws a horizontal centered [label, value] pair with STRICTLY IDENTICAL character height
-    // (fixes mismatched FONT_XTINY vs FONT_TINY heights on Fenix 6 / MIP watches!).
     function drawStraightPair(
         dc as Graphics.Dc,
         lbl as String,
@@ -333,7 +344,7 @@ class ApexRingCurvedText {
         var totalW = (n - 1) * stepX + charW;
         var startX = cx - totalW * 0.5 + charW * 0.5;
         var lblPen = (_descWeight == 1) ? ((screenW >= 360) ? 3 : 2) : ((screenW >= 360) ? 2 : 1);
-        var valPen = (screenW >= 360) ? 3 : 2;
+        var valPen = (screenW >= 360) ? (2 + _valWeight) : (2 + _valWeight);
         var curPen = -1;
         var curCol = -1;
 

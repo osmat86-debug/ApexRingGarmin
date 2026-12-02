@@ -38,6 +38,27 @@
         </settingConfig>
     </setting>
 
+    <setting propertyKey="@Properties.ValWeight" title="@Strings.SetValWeight">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.WeightNormal</listEntry>
+            <listEntry value="1">@Strings.WeightBold</listEntry>
+            <listEntry value="2">@Strings.WeightExtraBold</listEntry>
+        </settingConfig>
+    </setting>
+
+    <!-- ==================== [1.5] ПОГОДА (OPENWEATHER) ==================== -->
+    <setting propertyKey="@Properties.OwmApiKey" title="@Strings.SetOwmApiKey">
+        <settingConfig type="alphaNumeric"/>
+    </setting>
+
+    <setting propertyKey="@Properties.OwmInterval" title="@Strings.SetOwmInterval">
+        <settingConfig type="list">
+            <listEntry value="15">@Strings.Int15</listEntry>
+            <listEntry value="30">@Strings.Int30</listEntry>
+            <listEntry value="60">@Strings.Int60</listEntry>
+        </settingConfig>
+    </setting>
+
     <!-- ==================== [2] ЧАС І БЕЗЕЛЬ ==================== -->
     <setting propertyKey="@Properties.MinuteStyle" title="@Strings.SetMinuteStyle">
         <settingConfig type="list">
@@ -312,6 +333,9 @@
             <listEntry value="0">@Strings.FldDate</listEntry>
             <listEntry value="1">@Strings.FldWeatherHL</listEntry>
             <listEntry value="2">@Strings.FldWeatherTemp</listEntry>
+            <listEntry value="22">@Strings.FldWeatherCond</listEntry>
+            <listEntry value="23">@Strings.FldHumidity</listEntry>
+            <listEntry value="24">@Strings.FldWind</listEntry>
             <listEntry value="3">@Strings.FldSolar</listEntry>
             <listEntry value="4">@Strings.FldHr</listEntry>
             <listEntry value="5">@Strings.FldAlt</listEntry>
@@ -339,6 +363,9 @@
             <listEntry value="0">@Strings.FldDate</listEntry>
             <listEntry value="1">@Strings.FldWeatherHL</listEntry>
             <listEntry value="2">@Strings.FldWeatherTemp</listEntry>
+            <listEntry value="22">@Strings.FldWeatherCond</listEntry>
+            <listEntry value="23">@Strings.FldHumidity</listEntry>
+            <listEntry value="24">@Strings.FldWind</listEntry>
             <listEntry value="3">@Strings.FldSolar</listEntry>
             <listEntry value="4">@Strings.FldHr</listEntry>
             <listEntry value="5">@Strings.FldAlt</listEntry>
@@ -366,6 +393,9 @@
             <listEntry value="0">@Strings.FldDate</listEntry>
             <listEntry value="1">@Strings.FldWeatherHL</listEntry>
             <listEntry value="2">@Strings.FldWeatherTemp</listEntry>
+            <listEntry value="22">@Strings.FldWeatherCond</listEntry>
+            <listEntry value="23">@Strings.FldHumidity</listEntry>
+            <listEntry value="24">@Strings.FldWind</listEntry>
             <listEntry value="3">@Strings.FldSolar</listEntry>
             <listEntry value="4">@Strings.FldHr</listEntry>
             <listEntry value="5">@Strings.FldAlt</listEntry>
@@ -393,6 +423,9 @@
             <listEntry value="0">@Strings.FldDate</listEntry>
             <listEntry value="1">@Strings.FldWeatherHL</listEntry>
             <listEntry value="2">@Strings.FldWeatherTemp</listEntry>
+            <listEntry value="22">@Strings.FldWeatherCond</listEntry>
+            <listEntry value="23">@Strings.FldHumidity</listEntry>
+            <listEntry value="24">@Strings.FldWind</listEntry>
             <listEntry value="3">@Strings.FldSolar</listEntry>
             <listEntry value="4">@Strings.FldHr</listEntry>
             <listEntry value="5">@Strings.FldAlt</listEntry>
@@ -420,6 +453,9 @@
             <listEntry value="0">@Strings.FldDate</listEntry>
             <listEntry value="1">@Strings.FldWeatherHL</listEntry>
             <listEntry value="2">@Strings.FldWeatherTemp</listEntry>
+            <listEntry value="22">@Strings.FldWeatherCond</listEntry>
+            <listEntry value="23">@Strings.FldHumidity</listEntry>
+            <listEntry value="24">@Strings.FldWind</listEntry>
             <listEntry value="3">@Strings.FldSolar</listEntry>
             <listEntry value="4">@Strings.FldHr</listEntry>
             <listEntry value="5">@Strings.FldAlt</listEntry>
@@ -447,6 +483,9 @@
             <listEntry value="0">@Strings.FldDate</listEntry>
             <listEntry value="1">@Strings.FldWeatherHL</listEntry>
             <listEntry value="2">@Strings.FldWeatherTemp</listEntry>
+            <listEntry value="22">@Strings.FldWeatherCond</listEntry>
+            <listEntry value="23">@Strings.FldHumidity</listEntry>
+            <listEntry value="24">@Strings.FldWind</listEntry>
             <listEntry value="3">@Strings.FldSolar</listEntry>
             <listEntry value="4">@Strings.FldHr</listEntry>
             <listEntry value="5">@Strings.FldAlt</listEntry>
@@ -474,6 +513,9 @@
             <listEntry value="0">@Strings.FldDate</listEntry>
             <listEntry value="1">@Strings.FldWeatherHL</listEntry>
             <listEntry value="2">@Strings.FldWeatherTemp</listEntry>
+            <listEntry value="22">@Strings.FldWeatherCond</listEntry>
+            <listEntry value="23">@Strings.FldHumidity</listEntry>
+            <listEntry value="24">@Strings.FldWind</listEntry>
             <listEntry value="3">@Strings.FldSolar</listEntry>
             <listEntry value="4">@Strings.FldHr</listEntry>
             <listEntry value="5">@Strings.FldAlt</listEntry>
@@ -501,6 +543,9 @@
             <listEntry value="0">@Strings.FldDate</listEntry>
             <listEntry value="1">@Strings.FldWeatherHL</listEntry>
             <listEntry value="2">@Strings.FldWeatherTemp</listEntry>
+            <listEntry value="22">@Strings.FldWeatherCond</listEntry>
+            <listEntry value="23">@Strings.FldHumidity</listEntry>
+            <listEntry value="24">@Strings.FldWind</listEntry>
             <listEntry value="3">@Strings.FldSolar</listEntry>
             <listEntry value="4">@Strings.FldHr</listEntry>
             <listEntry value="5">@Strings.FldAlt</listEntry>

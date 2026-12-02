@@ -5,6 +5,9 @@
     <property id="LeadingZero" type="boolean">true</property>
     <property id="PressureUnit" type="number">0</property>
     <property id="DescWeight" type="number">0</property>
+    <property id="ValWeight" type="number">1</property>
+    <property id="OwmApiKey" type="string"></property>
+    <property id="OwmInterval" type="number">30</property>
 
     <!-- Кольори: фон, час, безель -->
     <property id="MinuteStyle" type="number">0</property>

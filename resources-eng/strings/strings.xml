@@ -14,8 +14,16 @@
     <string id="SetLeadingZero">[General] Leading Zero for Hours</string>
     <string id="SetPressureUnit">[General] Pressure Unit</string>
     <string id="SetDescWeight">[General] Label Font Weight</string>
+    <string id="SetValWeight">[General] Value Font Weight</string>
     <string id="WeightThin">Thin</string>
     <string id="WeightNormal">Normal</string>
+    <string id="WeightBold">Bold</string>
+    <string id="WeightExtraBold">Extra Bold</string>
+    <string id="SetOwmApiKey">[Weather] OpenWeather API Key</string>
+    <string id="SetOwmInterval">[Weather] OpenWeather Refresh</string>
+    <string id="Int15">Every 15 min</string>
+    <string id="Int30">Every 30 min</string>
+    <string id="Int60">Every 60 min</string>
     <string id="LangAuto">Auto (Watch Language)</string>
     <string id="LangEn">English</string>
     <string id="LangUk">Українська</string>
@@ -102,6 +110,9 @@
     <string id="FldDate">Date (MONTH DOW DD)</string>
     <string id="FldWeatherHL">Weather Hi/Lo</string>
     <string id="FldWeatherTemp">Weather Current Temp</string>
+    <string id="FldWeatherCond">Weather Conditions (OpenWeather)</string>
+    <string id="FldHumidity">Humidity (OpenWeather)</string>
+    <string id="FldWind">Wind Speed (OpenWeather)</string>
     <string id="FldSolar">Solar Intensity %</string>
     <string id="FldHr">Heart Rate</string>
     <string id="FldAlt">Altitude</string>

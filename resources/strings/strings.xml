@@ -14,8 +14,16 @@
     <string id="SetLeadingZero">[Загальні] Ведучий нуль для годин</string>
     <string id="SetPressureUnit">[Загальні] Одиниці тиску</string>
     <string id="SetDescWeight">[Загальні] Начертання тексту опису</string>
+    <string id="SetValWeight">[Загальні] Начертання показників</string>
     <string id="WeightThin">Тонкий</string>
     <string id="WeightNormal">Звичайний</string>
+    <string id="WeightBold">Жирний</string>
+    <string id="WeightExtraBold">Наджирний</string>
+    <string id="SetOwmApiKey">[Погода] OpenWeather API ключ</string>
+    <string id="SetOwmInterval">[Погода] Інтервал оновлення OWM</string>
+    <string id="Int15">Кожні 15 хв</string>
+    <string id="Int30">Кожні 30 хв</string>
+    <string id="Int60">Кожні 60 хв</string>
     <string id="LangAuto">Авто (мова годинника)</string>
     <string id="LangEn">English</string>
     <string id="LangUk">Українська</string>
@@ -102,6 +110,9 @@
     <string id="FldDate">Дата (МІСЯЦЬ ДЕНЬ ЧИСЛО)</string>
     <string id="FldWeatherHL">Погода (Макс / Мін)</string>
     <string id="FldWeatherTemp">Поточна температура</string>
+    <string id="FldWeatherCond">Погодні умови (OpenWeather)</string>
+    <string id="FldHumidity">Вологість (OpenWeather)</string>
+    <string id="FldWind">Вітер (OpenWeather)</string>
     <string id="FldSolar">Сонячна зарядка %</string>
     <string id="FldHr">Пульс</string>
     <string id="FldAlt">Висота</string>

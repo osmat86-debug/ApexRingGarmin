@@ -39,6 +39,7 @@ class ApexRingView extends WatchUi.WatchFace {
     private var _leadingZero as Boolean = true;
     private var _pressureUnit as Number = 0;
     private var _descWeight as Number = 0; // 0=Thin, 1=Normal
+    private var _valWeight as Number = 1;  // 0=Normal, 1=Bold, 2=ExtraBold
 
     // Clock & bezel colors
     private var _minuteStyle as Number = 0; // 0=Outlined, 1=Solid Filled
@@ -103,6 +104,7 @@ class ApexRingView extends WatchUi.WatchFace {
         _leadingZero = getPropBool("LeadingZero", true);
         _pressureUnit = getPropNum("PressureUnit", 0);
         _descWeight = getPropNum("DescWeight", 0);
+        _valWeight = getPropNum("ValWeight", 1);
         _minuteStyle = getPropNum("MinuteStyle", 0);
 
         _bgColor = getPropNum("BgColor", 0x000000);
@@ -238,7 +240,7 @@ class ApexRingView extends WatchUi.WatchFace {
         _cx = _w / 2;
         _cy = _h / 2;
         _r = ((_w < _h) ? _w : _h) / 2.0;
-        _rText = _r * 0.878;
+        _rText = _r * 0.915;
         _rRing = (_r * 0.735 + 0.5).toNumber();
         _ringPen = ((_r * 0.025) + 0.5).toNumber();
         if (_ringPen < 2) { _ringPen = 2; }
@@ -246,7 +248,7 @@ class ApexRingView extends WatchUi.WatchFace {
         if (_triGap < 3) { _triGap = 3; }
 
         // Precompute the 6 radial bezel tick polygons once
-        var r0 = _r * 0.84;
+        var r0 = _r * 0.865;
         var r1 = _r * 0.995;
         var halfW = _r * 0.017;
         if (halfW < 1.5) { halfW = 1.5; }
@@ -334,6 +336,7 @@ class ApexRingView extends WatchUi.WatchFace {
         var act = ActivityMonitor.getInfo();
         var stats = System.getSystemStats();
         var isUk = isUkrainian(settings);
+        ApexRingData.updateSavedLocation();
 
         // 1. Six precomputed polygon radial bezel ticks
         if (_tickPolys != null) {
@@ -344,8 +347,8 @@ class ApexRingView extends WatchUi.WatchFace {
             }
         }
 
-        // 2. Six outer curved text fields (separate label/value colors + configurable label weight)
-        _curved.setStyle(_ringLabelColor, _ringValueColor, _descWeight);
+        // 2. Six outer curved text fields (separate label/value colors & weights)
+        _curved.setStyle(_ringLabelColor, _ringValueColor, _descWeight, _valWeight);
         for (var i = 0; i < 6; i++) {
             var fId = _outerSlots[i] as Number;
             if (fId == 21) { continue; }
@@ -548,13 +551,16 @@ class ApexRingView extends WatchUi.WatchFace {
         // API 4.2+ devices: equal-height native VectorFonts with separate colors & weights
         if (_vCenterThin != null && _vCenterBold != null) {
             var fLbl = ((_descWeight == 1) && _vCenterNorm != null) ? (_vCenterNorm as Graphics.VectorFont) : (_vCenterThin as Graphics.VectorFont);
-            var fVal = _vCenterBold as Graphics.VectorFont;
+            var fVal = ((_valWeight == 0) && _vCenterNorm != null) ? (_vCenterNorm as Graphics.VectorFont) : (_vCenterBold as Graphics.VectorFont);
             if (val.length() == 0) {
                 dc.setColor(lblCol, Graphics.COLOR_TRANSPARENT);
                 dc.drawText(_cx, yCenter, fLbl, lbl, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
             } else if (lbl.length() == 0) {
                 dc.setColor(valCol, Graphics.COLOR_TRANSPARENT);
                 dc.drawText(_cx, yCenter, fVal, val, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+                if (_valWeight == 2) {
+                    dc.drawText(_cx + 1, yCenter, fVal, val, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+                }
             } else {
                 var lblSpace = lbl + " ";
                 var wLbl = dc.getTextWidthInPixels(lblSpace, fLbl);
@@ -564,12 +570,15 @@ class ApexRingView extends WatchUi.WatchFace {
                 dc.drawText(startX, yCenter, fLbl, lblSpace, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
                 dc.setColor(valCol, Graphics.COLOR_TRANSPARENT);
                 dc.drawText(startX + wLbl, yCenter, fVal, val, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+                if (_valWeight == 2) {
+                    dc.drawText(startX + wLbl + 1, yCenter, fVal, val, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+                }
             }
             return;
         }
 
         // MIP / Fenix 6 fallback: compact equal-height vector stroke font with separate colors & weights
-        _curved.setStyle(lblCol, valCol, _descWeight);
+        _curved.setStyle(lblCol, valCol, _descWeight, _valWeight);
         _curved.drawStraightPair(dc, lbl, val, _cx, yCenter, _w * 0.042, _w);
     }
 
