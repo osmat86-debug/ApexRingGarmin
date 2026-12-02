@@ -36,6 +36,7 @@ class ApexRingView extends WatchUi.WatchFace {
     // General options
     private var _colorTheme as Number = 0; // 0=Custom, 1..6=Presets
     private var _dialLang as Number = 0;   // 0=Auto, 1=EN, 2=UK
+    private var _dateFormat as Number = 0; // 0..5 date formats
     private var _leadingZero as Boolean = true;
     private var _pressureUnit as Number = 0;
     private var _descWeight as Number = 0; // 0=Thin, 1=Normal
@@ -101,6 +102,7 @@ class ApexRingView extends WatchUi.WatchFace {
     function loadSettings() as Void {
         _colorTheme = getPropNum("ColorTheme", 0);
         _dialLang = getPropNum("DialLang", 0);
+        _dateFormat = getPropNum("DateFormat", 0);
         _leadingZero = getPropBool("LeadingZero", true);
         _pressureUnit = getPropNum("PressureUnit", 0);
         _descWeight = getPropNum("DescWeight", 0);
@@ -241,7 +243,7 @@ class ApexRingView extends WatchUi.WatchFace {
         _cy = _h / 2;
         _r = ((_w < _h) ? _w : _h) / 2.0;
         _rText = _r * 0.915;
-        _rRing = (_r * 0.735 + 0.5).toNumber();
+        _rRing = (_r * 0.790 + 0.5).toNumber();
         _ringPen = ((_r * 0.025) + 0.5).toNumber();
         if (_ringPen < 2) { _ringPen = 2; }
         _triGap = ((_r * 0.032) + 0.5).toNumber();
@@ -273,14 +275,14 @@ class ApexRingView extends WatchUi.WatchFace {
         }
         _tickPolys = polys;
 
-        // Init curved & center vector fonts with STRICTLY IDENTICAL height
+        // Init curved & center vector fonts with STRICTLY IDENTICAL height across ALL fields
         _curved.initFont(_w);
         _vCenterThin = null;
         _vCenterNorm = null;
         _vCenterBold = null;
         if (Graphics has :getVectorFont) {
-            var szC = ((_w * 0.044) + 0.5).toNumber();
-            if (szC < 12) { szC = 12; }
+            var szC = ((_w * 0.046) + 0.5).toNumber();
+            if (szC < 13) { szC = 13; }
             try {
                 _vCenterThin = Graphics.getVectorFont({
                     :face => ["RobotoCondensedLight", "RobotoLight", "RobotoCondensedRegular", "RobotoRegular"],
@@ -352,7 +354,7 @@ class ApexRingView extends WatchUi.WatchFace {
         for (var i = 0; i < 6; i++) {
             var fId = _outerSlots[i] as Number;
             if (fId == 21) { continue; }
-            var pair = ApexRingData.getFieldPair(fId, act, stats, settings, _pressureUnit, isUk);
+            var pair = ApexRingData.getFieldPair(fId, act, stats, settings, _pressureUnit, isUk, _dateFormat);
             var cfg = SECTOR_CFG[i] as Array<Number>;
             _curved.drawArcPair(
                 dc, pair[0] as String, pair[1] as String,
@@ -360,23 +362,23 @@ class ApexRingView extends WatchUi.WatchFace {
             );
         }
 
-        // 3. Symmetric Top & Bottom Segmented Progress Bars (with conditional gradient & centered outward triangle)
+        // 3. Symmetric Top & Bottom Segmented Progress Bars (expanded 0.790*R radius)
         var g1Ratio = ApexRingData.getGaugeRatio(_gauge1, act, stats);
         var g2Ratio = ApexRingData.getGaugeRatio(_gauge2, act, stats);
         drawProgressBar(dc, 162.0, 18.0, _topBarSegs, g1Ratio, _gauge1Color, _topBarStyle);
         drawProgressBar(dc, 198.0, 342.0, _botBarSegs, g2Ratio, _gauge2Color, _botBarStyle);
 
-        // 4. Center Top data field
+        // 4. Center Top data field (symmetrically centered between clock & top bar)
         if (_centerTop != 21) {
-            drawCenterField(dc, _centerTop, act, stats, settings, (_cy - _r * 0.43).toNumber(), true, isUk);
+            drawCenterField(dc, _centerTop, act, stats, settings, (_cy - _r * 0.46).toNumber(), true, isUk);
         }
 
         // 5. Giant Center Time (independent Hour & Minute colors)
         drawTimeDigits(dc, hour, min, _cx, _cy, _hourColor, _minuteColor, _bgColor, false);
 
-        // 6. Center Bottom data field
+        // 6. Center Bottom data field (symmetrically centered between clock & bottom bar)
         if (_centerBot != 21) {
-            drawCenterField(dc, _centerBot, act, stats, settings, (_cy + _r * 0.43).toNumber(), false, isUk);
+            drawCenterField(dc, _centerBot, act, stats, settings, (_cy + _r * 0.46).toNumber(), false, isUk);
         }
     }
 
@@ -540,7 +542,7 @@ class ApexRingView extends WatchUi.WatchFace {
         isTop as Boolean,
         isUk as Boolean
     ) as Void {
-        var pair = ApexRingData.getFieldPair(fieldId, act, stats, settings, _pressureUnit, isUk);
+        var pair = ApexRingData.getFieldPair(fieldId, act, stats, settings, _pressureUnit, isUk, _dateFormat);
         var lbl = pair[0] as String;
         var val = pair[1] as String;
         if (lbl.length() == 0 && val.length() == 0) { return; }
@@ -577,9 +579,9 @@ class ApexRingView extends WatchUi.WatchFace {
             return;
         }
 
-        // MIP / Fenix 6 fallback: compact equal-height vector stroke font with separate colors & weights
+        // MIP / Fenix 6 fallback: identical height (0.043 * W) to outer ring text
         _curved.setStyle(lblCol, valCol, _descWeight, _valWeight);
-        _curved.drawStraightPair(dc, lbl, val, _cx, yCenter, _w * 0.042, _w);
+        _curved.drawStraightPair(dc, lbl, val, _cx, yCenter, _w * 0.043, _w);
     }
 
     function onExitSleep() as Void {

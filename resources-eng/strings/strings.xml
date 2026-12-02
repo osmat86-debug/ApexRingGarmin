@@ -11,6 +11,13 @@
     <string id="ThemeAmberFire">5. Amber Fire</string>
     <string id="ThemeLightDay">6. Light Day</string>
     <string id="SetDialLang">[General] Watchface Language</string>
+    <string id="SetDateFormat">[General] Date Format</string>
+    <string id="DateFmt0">MON DOW DD (DEC WED 2)</string>
+    <string id="DateFmt1">DOW DD MON (WED 2 DEC)</string>
+    <string id="DateFmt2">DD.MM DOW (02.12 WED)</string>
+    <string id="DateFmt3">DD/MM DOW (02/12 WED)</string>
+    <string id="DateFmt4">DD.MM.YY (02.12.26)</string>
+    <string id="DateFmt5">MM/DD DOW (12/02 WED)</string>
     <string id="SetLeadingZero">[General] Leading Zero for Hours</string>
     <string id="SetPressureUnit">[General] Pressure Unit</string>
     <string id="SetDescWeight">[General] Label Font Weight</string>

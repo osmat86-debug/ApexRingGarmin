@@ -81,17 +81,31 @@ module ApexRingData {
         stats as System.Stats,
         settings as System.DeviceSettings,
         pressureUnit as Number,
-        isUk as Boolean
+        isUk as Boolean,
+        dateFormat as Number
     ) as Array<String> {
         if (id == 0) {
             var info = Gregorian.info(Time.now(), Time.FORMAT_SHORT);
-            var m = (info.month as Number) - 1;
+            var mNum = info.month as Number;
+            var m = mNum - 1;
             var d = info.day as Number;
+            var yr = (info.year as Number) % 100;
             var dow = (info.day_of_week as Number) - 1;
             var months = isUk ? MONTHS_UK : MONTHS_EN;
             var days = isUk ? DAYS_UK : DAYS_EN;
             var mStr = (m >= 0 && m < 12) ? (months[m] as String) : "";
             var dStr = (dow >= 0 && dow < 7) ? (days[dow] as String) : "";
+            if (dateFormat == 1) {
+                return [dStr, d.toString() + " " + mStr];
+            } else if (dateFormat == 2) {
+                return ["", d.format("%02d") + "." + mNum.format("%02d") + " " + dStr];
+            } else if (dateFormat == 3) {
+                return ["", d.format("%02d") + "/" + mNum.format("%02d") + " " + dStr];
+            } else if (dateFormat == 4) {
+                return ["", d.format("%02d") + "." + mNum.format("%02d") + "." + yr.format("%02d")];
+            } else if (dateFormat == 5) {
+                return ["", mNum.format("%02d") + "/" + d.format("%02d") + " " + dStr];
+            }
             return [mStr + " " + dStr, d.toString()];
         } else if (id == 1) {
             return getWeatherHiLo(settings, isUk);
@@ -164,10 +178,11 @@ module ApexRingData {
         stats as System.Stats,
         settings as System.DeviceSettings,
         pressureUnit as Number,
-        isUk as Boolean
+        isUk as Boolean,
+        dateFormat as Number
     ) as String {
         if (id == 21) { return ""; }
-        var pair = getFieldPair(id, act, stats, settings, pressureUnit, isUk);
+        var pair = getFieldPair(id, act, stats, settings, pressureUnit, isUk, dateFormat);
         var a = pair[0] as String;
         var b = pair[1] as String;
         if (a.length() == 0) { return b; }

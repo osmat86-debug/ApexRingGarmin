@@ -11,6 +11,13 @@
     <string id="ThemeAmberFire">5. Вогняний Бурштин</string>
     <string id="ThemeLightDay">6. Світлий День</string>
     <string id="SetDialLang">[Загальні] Мова циферблата</string>
+    <string id="SetDateFormat">[Загальні] Формат дати</string>
+    <string id="DateFmt0">МІС ДЕНЬ ЧИСЛО (ГРУД СР 2)</string>
+    <string id="DateFmt1">ДЕНЬ ЧИСЛО МІС (СР 2 ГРУД)</string>
+    <string id="DateFmt2">ДД.ММ ДЕНЬ (02.12 СР)</string>
+    <string id="DateFmt3">ДД/ММ ДЕНЬ (02/12 СР)</string>
+    <string id="DateFmt4">ДД.ММ.РР (02.12.26)</string>
+    <string id="DateFmt5">ММ/ДД ДЕНЬ (12/02 СР)</string>
     <string id="SetLeadingZero">[Загальні] Ведучий нуль для годин</string>
     <string id="SetPressureUnit">[Загальні] Одиниці тиску</string>
     <string id="SetDescWeight">[Загальні] Начертання тексту опису</string>

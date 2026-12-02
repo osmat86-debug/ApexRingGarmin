@@ -118,9 +118,9 @@ class ApexRingCurvedText {
         _vBold = null;
         _hasRadial = false;
         if (Graphics has :getVectorFont && Graphics has :RADIAL_TEXT_DIRECTION_CLOCKWISE) {
-            // Strictly identical pixel height for Thin, Normal, and Bold!
-            var sz = ((screenW * 0.054) + 0.5).toNumber();
-            if (sz < 14) { sz = 14; }
+            // Strictly identical pixel height across ALL outer and center fields!
+            var sz = ((screenW * 0.046) + 0.5).toNumber();
+            if (sz < 13) { sz = 13; }
             try {
                 _vThin = Graphics.getVectorFont({
                     :face => ["RobotoCondensedLight", "RobotoLight", "RobotoCondensedRegular", "RobotoRegular"],
@@ -236,10 +236,10 @@ class ApexRingCurvedText {
         var n = chars.size();
         if (n == 0) { return; }
 
-        var charH = screenW * 0.044;
+        var charH = screenW * 0.043;
         var charW = charH * 0.62;
-        var stepArc = charW * 1.38;
-        var maxArcLen = radius * (48.0 * Math.PI / 180.0);
+        var stepArc = charW * 1.56;
+        var maxArcLen = radius * (52.0 * Math.PI / 180.0);
         if (n * stepArc > maxArcLen) {
             var scale = maxArcLen / (n * stepArc);
             stepArc *= scale;
@@ -331,9 +331,9 @@ class ApexRingCurvedText {
         var n = chars.size();
         if (n == 0) { return; }
 
-        var charW = charH * 0.60;
-        var stepX = charW * 1.38;
-        var maxW = screenW * 0.58;
+        var charW = charH * 0.62;
+        var stepX = charW * 1.56;
+        var maxW = screenW * 0.64;
         if (n * stepX > maxW) {
             var sc = maxW / (n * stepX);
             stepX *= sc;

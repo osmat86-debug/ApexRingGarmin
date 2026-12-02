@@ -2,6 +2,7 @@
     <!-- Загальні -->
     <property id="ColorTheme" type="number">0</property>
     <property id="DialLang" type="number">0</property>
+    <property id="DateFormat" type="number">0</property>
     <property id="LeadingZero" type="boolean">true</property>
     <property id="PressureUnit" type="number">0</property>
     <property id="DescWeight" type="number">0</property>

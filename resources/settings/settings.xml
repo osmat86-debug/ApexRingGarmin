@@ -20,6 +20,17 @@
         </settingConfig>
     </setting>
 
+    <setting propertyKey="@Properties.DateFormat" title="@Strings.SetDateFormat">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.DateFmt0</listEntry>
+            <listEntry value="1">@Strings.DateFmt1</listEntry>
+            <listEntry value="2">@Strings.DateFmt2</listEntry>
+            <listEntry value="3">@Strings.DateFmt3</listEntry>
+            <listEntry value="4">@Strings.DateFmt4</listEntry>
+            <listEntry value="5">@Strings.DateFmt5</listEntry>
+        </settingConfig>
+    </setting>
+
     <setting propertyKey="@Properties.LeadingZero" title="@Strings.SetLeadingZero">
         <settingConfig type="boolean"/>
     </setting>

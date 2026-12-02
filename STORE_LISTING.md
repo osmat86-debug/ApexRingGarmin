@@ -57,16 +57,16 @@ HOW TO CUSTOMIZE:
 Open Garmin Connect IQ app on your phone → My Device → My Watch Faces → ApexRing → Settings.
 ```
 
-### What's New (v1.6.0)
+### What's New (v1.7.0)
 ```text
-v1.6.0:
-- Added OpenWeatherMap integration with your own API key & configurable refresh interval (15/30/60 min)
-- Added 3 new weather fields: Weather Conditions (CLEAR/RAIN/SNOW/CLOUDS + temp), Humidity %, and Wind Speed
-- Moved outer bezel ring text closer to the edge for cleaner spacing
-- Added Value Font Weight setting (Normal / Bold / Extra Bold)
+v1.7.0:
+- Unified identical font size across all 8 data fields (outer bezel & center)
+- Increased character spacing for cleaner readability
+- Expanded progress bar radius (0.79 * R) and symmetrically centered top/bottom fields
+- Added 6 selectable date formats (MON DOW DD, DOW DD MON, DD.MM DOW, DD/MM DOW, DD.MM.YY, MM/DD DOW)
 
-v1.5.0:
-- Added 6 ready-to-use color themes + Solid/Outlined minutes toggle + refined compact center text
+v1.6.0:
+- OpenWeatherMap integration (API key + Conditions, Humidity, Wind) + Value Font Weight + tighter bezel margin
 ```
 
 ---
