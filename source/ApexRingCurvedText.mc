@@ -333,7 +333,7 @@ class ApexRingCurvedText {
         var totalW = (n - 1) * stepX + charW;
         var startX = cx - totalW * 0.5 + charW * 0.5;
         var lblPen = (_descWeight == 1) ? ((screenW >= 360) ? 3 : 2) : ((screenW >= 360) ? 2 : 1);
-        var valPen = (screenW >= 360) ? 4 : 3;
+        var valPen = (screenW >= 360) ? 3 : 2;
         var curPen = -1;
         var curCol = -1;
 

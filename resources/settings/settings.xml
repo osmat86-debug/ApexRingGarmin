@@ -1,5 +1,17 @@
 <settings>
     <!-- ==================== [1] ЗАГАЛЬНІ ==================== -->
+    <setting propertyKey="@Properties.ColorTheme" title="@Strings.SetColorTheme">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.ThemeCustom</listEntry>
+            <listEntry value="1">@Strings.ThemeClassicRed</listEntry>
+            <listEntry value="2">@Strings.ThemeTacticalGreen</listEntry>
+            <listEntry value="3">@Strings.ThemeCyberNeon</listEntry>
+            <listEntry value="4">@Strings.ThemeOceanBlue</listEntry>
+            <listEntry value="5">@Strings.ThemeAmberFire</listEntry>
+            <listEntry value="6">@Strings.ThemeLightDay</listEntry>
+        </settingConfig>
+    </setting>
+
     <setting propertyKey="@Properties.DialLang" title="@Strings.SetDialLang">
         <settingConfig type="list">
             <listEntry value="0">@Strings.LangAuto</listEntry>
@@ -27,6 +39,13 @@
     </setting>
 
     <!-- ==================== [2] ЧАС І БЕЗЕЛЬ ==================== -->
+    <setting propertyKey="@Properties.MinuteStyle" title="@Strings.SetMinuteStyle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.MinStyleOutline</listEntry>
+            <listEntry value="1">@Strings.MinStyleSolid</listEntry>
+        </settingConfig>
+    </setting>
+
     <setting propertyKey="@Properties.BgColor" title="@Strings.SetBgColor">
         <settingConfig type="list">
             <listEntry value="0">@Strings.ColBlack</listEntry>

@@ -34,12 +34,14 @@ class ApexRingView extends WatchUi.WatchFace {
     private var _curved as ApexRingCurvedText;
 
     // General options
-    private var _dialLang as Number = 0; // 0=Auto, 1=EN, 2=UK
+    private var _colorTheme as Number = 0; // 0=Custom, 1..6=Presets
+    private var _dialLang as Number = 0;   // 0=Auto, 1=EN, 2=UK
     private var _leadingZero as Boolean = true;
     private var _pressureUnit as Number = 0;
     private var _descWeight as Number = 0; // 0=Thin, 1=Normal
 
     // Clock & bezel colors
+    private var _minuteStyle as Number = 0; // 0=Outlined, 1=Solid Filled
     private var _bgColor as Number = 0x000000;
     private var _hourColor as Number = 0xFFFFFF;
     private var _minuteColor as Number = 0xFF0000;
@@ -96,10 +98,12 @@ class ApexRingView extends WatchUi.WatchFace {
     }
 
     function loadSettings() as Void {
+        _colorTheme = getPropNum("ColorTheme", 0);
         _dialLang = getPropNum("DialLang", 0);
         _leadingZero = getPropBool("LeadingZero", true);
         _pressureUnit = getPropNum("PressureUnit", 0);
         _descWeight = getPropNum("DescWeight", 0);
+        _minuteStyle = getPropNum("MinuteStyle", 0);
 
         _bgColor = getPropNum("BgColor", 0x000000);
         _hourColor = getPropNum("HourColor", 0xFFFFFF);
@@ -113,16 +117,6 @@ class ApexRingView extends WatchUi.WatchFace {
         _centerBotLabelColor = getPropNum("CenterBotLabelColor", 0xAAAAAA);
         _centerBotValueColor = getPropNum("CenterBotValueColor", 0xFFFFFF);
 
-        var fallbackFg = (_bgColor == 0xFFFFFF) ? 0x000000 : 0xFFFFFF;
-        if (_hourColor == _bgColor) { _hourColor = fallbackFg; }
-        if (_minuteColor == _bgColor) { _minuteColor = 0xFF0000; }
-        if (_ringLabelColor == _bgColor) { _ringLabelColor = fallbackFg; }
-        if (_ringValueColor == _bgColor) { _ringValueColor = fallbackFg; }
-        if (_centerTopLabelColor == _bgColor) { _centerTopLabelColor = fallbackFg; }
-        if (_centerTopValueColor == _bgColor) { _centerTopValueColor = fallbackFg; }
-        if (_centerBotLabelColor == _bgColor) { _centerBotLabelColor = fallbackFg; }
-        if (_centerBotValueColor == _bgColor) { _centerBotValueColor = fallbackFg; }
-
         _gauge1 = getPropNum("Gauge1", 0);
         _topBarSegs = clampSegs(getPropNum("TopBarSegs", 5));
         _topBarStyle = getPropNum("TopBarStyle", 1);
@@ -134,6 +128,20 @@ class ApexRingView extends WatchUi.WatchFace {
         _gauge2Color = getPropNum("Gauge2Color", 0x00AAFF);
         _dimRingColor = getPropNum("DimRingColor", 0x555555);
 
+        if (_colorTheme > 0) {
+            applyColorTheme(_colorTheme);
+        }
+
+        var fallbackFg = (_bgColor == 0xFFFFFF) ? 0x000000 : 0xFFFFFF;
+        if (_hourColor == _bgColor) { _hourColor = fallbackFg; }
+        if (_minuteColor == _bgColor) { _minuteColor = 0xFF0000; }
+        if (_ringLabelColor == _bgColor) { _ringLabelColor = fallbackFg; }
+        if (_ringValueColor == _bgColor) { _ringValueColor = fallbackFg; }
+        if (_centerTopLabelColor == _bgColor) { _centerTopLabelColor = fallbackFg; }
+        if (_centerTopValueColor == _bgColor) { _centerTopValueColor = fallbackFg; }
+        if (_centerBotLabelColor == _bgColor) { _centerBotLabelColor = fallbackFg; }
+        if (_centerBotValueColor == _bgColor) { _centerBotValueColor = fallbackFg; }
+
         _centerTop = getPropNum("CenterTop", 8);
         _centerBot = getPropNum("CenterBot", 7);
         _outerSlots = [
@@ -144,6 +152,53 @@ class ApexRingView extends WatchUi.WatchFace {
             getPropNum("Outer5", 5),
             getPropNum("Outer6", 6)
         ] as Array<Number>;
+    }
+
+    // 6 curated color themes (used when ColorTheme > 0)
+    private function applyColorTheme(t as Number) as Void {
+        if (t == 1) {
+            // 1. Classic Red
+            _bgColor = 0x000000; _hourColor = 0xFFFFFF; _minuteColor = 0xFF0000; _tickColor = 0xFF0000;
+            _ringLabelColor = 0xAAAAAA; _ringValueColor = 0xFFFFFF;
+            _centerTopLabelColor = 0xAAAAAA; _centerTopValueColor = 0xFFFFFF;
+            _centerBotLabelColor = 0xAAAAAA; _centerBotValueColor = 0xFFFFFF;
+            _gauge1Color = 0xAAFF55; _gauge2Color = 0x00AAFF; _dimRingColor = 0x555555;
+        } else if (t == 2) {
+            // 2. Tactical Green
+            _bgColor = 0x000000; _hourColor = 0xFFFFFF; _minuteColor = 0x55FF55; _tickColor = 0x55FF55;
+            _ringLabelColor = 0xAAAAAA; _ringValueColor = 0xFFFFFF;
+            _centerTopLabelColor = 0xAAFF55; _centerTopValueColor = 0xFFFFFF;
+            _centerBotLabelColor = 0xAAAAAA; _centerBotValueColor = 0xAAFF55;
+            _gauge1Color = -1; _gauge2Color = 0x00AAFF; _dimRingColor = 0x555555;
+        } else if (t == 3) {
+            // 3. Cyber Neon
+            _bgColor = 0x000000; _hourColor = 0x00AAFF; _minuteColor = 0xFF55AA; _tickColor = 0xAA55FF;
+            _ringLabelColor = 0xAAAAAA; _ringValueColor = 0x00FFFF;
+            _centerTopLabelColor = 0xFF55AA; _centerTopValueColor = 0xFFFFFF;
+            _centerBotLabelColor = 0xAAAAAA; _centerBotValueColor = 0x00FFFF;
+            _gauge1Color = -3; _gauge2Color = 0x00FFFF; _dimRingColor = 0x555555;
+        } else if (t == 4) {
+            // 4. Ocean Blue
+            _bgColor = 0x000055; _hourColor = 0xFFFFFF; _minuteColor = 0x00AAFF; _tickColor = 0x00FFFF;
+            _ringLabelColor = 0xAAAAAA; _ringValueColor = 0xFFFFFF;
+            _centerTopLabelColor = 0x00FFFF; _centerTopValueColor = 0xFFFFFF;
+            _centerBotLabelColor = 0xAAAAAA; _centerBotValueColor = 0xFFFF00;
+            _gauge1Color = 0x00FFFF; _gauge2Color = 0xFFFF00; _dimRingColor = 0x555555;
+        } else if (t == 5) {
+            // 5. Amber Fire
+            _bgColor = 0x000000; _hourColor = 0xFFFF00; _minuteColor = 0xFF5500; _tickColor = 0xFF0000;
+            _ringLabelColor = 0xAAAAAA; _ringValueColor = 0xFFFF00;
+            _centerTopLabelColor = 0xFF5500; _centerTopValueColor = 0xFFFF00;
+            _centerBotLabelColor = 0xAAAAAA; _centerBotValueColor = 0xFF5500;
+            _gauge1Color = -1; _gauge2Color = 0xFF5500; _dimRingColor = 0x555555;
+        } else if (t == 6) {
+            // 6. Light Day
+            _bgColor = 0xFFFFFF; _hourColor = 0x000000; _minuteColor = 0xFF0000; _tickColor = 0xFF0000;
+            _ringLabelColor = 0x555555; _ringValueColor = 0x000000;
+            _centerTopLabelColor = 0x555555; _centerTopValueColor = 0x000000;
+            _centerBotLabelColor = 0x555555; _centerBotValueColor = 0x000000;
+            _gauge1Color = 0x00AA00; _gauge2Color = 0x0055FF; _dimRingColor = 0xAAAAAA;
+        }
     }
 
     private function clampSegs(n as Number) as Number {
@@ -222,8 +277,8 @@ class ApexRingView extends WatchUi.WatchFace {
         _vCenterNorm = null;
         _vCenterBold = null;
         if (Graphics has :getVectorFont) {
-            var szC = ((_w * 0.058) + 0.5).toNumber();
-            if (szC < 15) { szC = 15; }
+            var szC = ((_w * 0.044) + 0.5).toNumber();
+            if (szC < 12) { szC = 12; }
             try {
                 _vCenterThin = Graphics.getVectorFont({
                     :face => ["RobotoCondensedLight", "RobotoLight", "RobotoCondensedRegular", "RobotoRegular"],
@@ -459,6 +514,7 @@ class ApexRingView extends WatchUi.WatchFace {
         var y = cy - dh / 2;
 
         var hrSw = aodMode ? sw : 0;
+        var minSw = (aodMode || _minuteStyle == 0) ? sw : 0;
         if (showH1) {
             ApexRingDigits.drawDigit(dc, h1, x, y, dw, dh, hourCol, bgCol, hrSw);
             x += dw + gSmall;
@@ -466,9 +522,9 @@ class ApexRingView extends WatchUi.WatchFace {
         ApexRingDigits.drawDigit(dc, h2, x, y, dw, dh, hourCol, bgCol, hrSw);
         x += dw + gMid;
 
-        ApexRingDigits.drawDigit(dc, m1, x, y, dw, dh, minCol, bgCol, sw);
+        ApexRingDigits.drawDigit(dc, m1, x, y, dw, dh, minCol, bgCol, minSw);
         x += dw + gSmall;
-        ApexRingDigits.drawDigit(dc, m2, x, y, dw, dh, minCol, bgCol, sw);
+        ApexRingDigits.drawDigit(dc, m2, x, y, dw, dh, minCol, bgCol, minSw);
     }
 
     private function drawCenterField(
@@ -512,9 +568,9 @@ class ApexRingView extends WatchUi.WatchFace {
             return;
         }
 
-        // MIP / Fenix 6 fallback: strictly equal-height vector stroke font with separate colors & weights!
+        // MIP / Fenix 6 fallback: compact equal-height vector stroke font with separate colors & weights
         _curved.setStyle(lblCol, valCol, _descWeight);
-        _curved.drawStraightPair(dc, lbl, val, _cx, yCenter, _w * 0.056, _w);
+        _curved.drawStraightPair(dc, lbl, val, _cx, yCenter, _w * 0.042, _w);
     }
 
     function onExitSleep() as Void {

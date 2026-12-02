@@ -2,6 +2,14 @@
     <string id="AppName">ApexRing</string>
 
     <!-- [1] General -->
+    <string id="SetColorTheme">[General] Color Theme</string>
+    <string id="ThemeCustom">Custom (Manual Colors)</string>
+    <string id="ThemeClassicRed">1. Classic Red</string>
+    <string id="ThemeTacticalGreen">2. Tactical Green</string>
+    <string id="ThemeCyberNeon">3. Cyber Neon</string>
+    <string id="ThemeOceanBlue">4. Ocean Blue</string>
+    <string id="ThemeAmberFire">5. Amber Fire</string>
+    <string id="ThemeLightDay">6. Light Day</string>
     <string id="SetDialLang">[General] Watchface Language</string>
     <string id="SetLeadingZero">[General] Leading Zero for Hours</string>
     <string id="SetPressureUnit">[General] Pressure Unit</string>
@@ -13,6 +21,9 @@
     <string id="LangUk">Українська</string>
 
     <!-- [2] Time & Bezel Colors -->
+    <string id="SetMinuteStyle">[Clock] Minutes Style</string>
+    <string id="MinStyleOutline">Outlined</string>
+    <string id="MinStyleSolid">Solid Filled</string>
     <string id="SetBgColor">[Clock] Background Color</string>
     <string id="SetHourColor">[Clock] Hours Color (Solid)</string>
     <string id="SetMinuteColor">[Clock] Minutes Color (Outlined)</string>

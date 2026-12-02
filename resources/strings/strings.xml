@@ -2,6 +2,14 @@
     <string id="AppName">ApexRing</string>
 
     <!-- [1] Загальні -->
+    <string id="SetColorTheme">[Загальні] Кольорова тема</string>
+    <string id="ThemeCustom">Власна (ручні кольори)</string>
+    <string id="ThemeClassicRed">1. Класичний Червоний</string>
+    <string id="ThemeTacticalGreen">2. Тактичний Зелений</string>
+    <string id="ThemeCyberNeon">3. Неон Кіберпанк</string>
+    <string id="ThemeOceanBlue">4. Океан Блакитний</string>
+    <string id="ThemeAmberFire">5. Вогняний Бурштин</string>
+    <string id="ThemeLightDay">6. Світлий День</string>
     <string id="SetDialLang">[Загальні] Мова циферблата</string>
     <string id="SetLeadingZero">[Загальні] Ведучий нуль для годин</string>
     <string id="SetPressureUnit">[Загальні] Одиниці тиску</string>
@@ -13,6 +21,9 @@
     <string id="LangUk">Українська</string>
 
     <!-- [2] Кольори: фон, час, безель -->
+    <string id="SetMinuteStyle">[Час] Стиль хвилин</string>
+    <string id="MinStyleOutline">Контурні</string>
+    <string id="MinStyleSolid">З повною заливкою</string>
     <string id="SetBgColor">[Час] Колір фону</string>
     <string id="SetHourColor">[Час] Колір годин (залиті)</string>
     <string id="SetMinuteColor">[Час] Колір хвилин (контурні)</string>

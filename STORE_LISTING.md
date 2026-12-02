@@ -57,20 +57,17 @@ HOW TO CUSTOMIZE:
 Open Garmin Connect IQ app on your phone → My Device → My Watch Faces → ApexRing → Settings.
 ```
 
-### What's New (v1.4.0)
+### What's New (v1.5.0)
 ```text
+v1.5.0:
+- Added 6 ready-to-use color themes (Classic Red, Tactical Green, Cyber Neon, Ocean Blue, Amber Fire, Light Day) + Custom manual mode
+- Added Minutes Style option: Outlined or Solid Filled
+- Refined center top & bottom field font size for cleaner balance above and below the clock
+
 v1.4.0:
 - Fixed equal font height for labels & values across all MIP and AMOLED watches
-- Progress bar arrows now sit strictly centered on the active segment pointing outward toward the arc
-- Added 4 conditional gradient modes for progress bars (Red→Purple→Green, Red→Green, Green→Red, Rainbow)
-- Added separate colors for descriptions (labels) and metric values (outer ring & center fields)
-- Added label font weight toggle (Thin / Normal)
-- Structured settings into clear sections ([General], [Clock], [Text], [Top Bar], [Bottom Bar], [Fields])
-
-v1.3.0:
-- Fully decoupled colors for Hours, Minutes, Bezel Ticks, Center Top, Center Bottom, and Inactive Segments
-- Independent styles & segment counts (3–12) for Top and Bottom progress bars
-- Full Ukrainian & English localization
+- Progress bar arrows centered on active segment pointing outward toward the arc
+- 4 conditional gradient palettes + separate label/value colors & weight + structured settings
 ```
 
 ---

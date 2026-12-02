@@ -1,11 +1,13 @@
 <properties>
     <!-- Загальні -->
+    <property id="ColorTheme" type="number">0</property>
     <property id="DialLang" type="number">0</property>
     <property id="LeadingZero" type="boolean">true</property>
     <property id="PressureUnit" type="number">0</property>
     <property id="DescWeight" type="number">0</property>
 
     <!-- Кольори: фон, час, безель -->
+    <property id="MinuteStyle" type="number">0</property>
     <property id="BgColor" type="number">0</property>
     <property id="HourColor" type="number">16777215</property>
     <property id="MinuteColor" type="number">16711680</property>
