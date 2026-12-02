@@ -1,39 +1,44 @@
 <strings>
     <string id="AppName">ApexRing</string>
 
-    <!-- Назви налаштувань -->
-    <string id="SetBgColor">Колір фону</string>
-    <string id="SetHourColor">Колір годин (залиті)</string>
-    <string id="SetMinuteColor">Колір хвилин (контурні)</string>
-    <string id="SetTickColor">Колір поділок безеля</string>
-    <string id="SetRingTextColor">Колір тексту по колу</string>
-    <string id="SetCenterTopColor">Колір верхнього центрального поля</string>
-    <string id="SetCenterBotColor">Колір нижнього центрального поля</string>
-    <string id="SetGauge1Color">Колір верхнього прогрес-бару</string>
-    <string id="SetGauge2Color">Колір нижнього прогрес-бару</string>
-    <string id="SetDimRingColor">Колір неактивних сегментів</string>
-    <string id="SetLeadingZero">Ведучий нуль для годин</string>
-    <string id="SetPressureUnit">Одиниці тиску</string>
-    <string id="SetDialLang">Мова циферблата</string>
+    <!-- [1] Загальні -->
+    <string id="SetDialLang">[Загальні] Мова циферблата</string>
+    <string id="SetLeadingZero">[Загальні] Ведучий нуль для годин</string>
+    <string id="SetPressureUnit">[Загальні] Одиниці тиску</string>
+    <string id="SetDescWeight">[Загальні] Начертання тексту опису</string>
+    <string id="WeightThin">Тонкий</string>
+    <string id="WeightNormal">Звичайний</string>
     <string id="LangAuto">Авто (мова годинника)</string>
     <string id="LangEn">English</string>
     <string id="LangUk">Українська</string>
 
-    <string id="SetOuter1">Зовнішнє поле: верх-ліво (10–12)</string>
-    <string id="SetOuter2">Зовнішнє поле: верх-право (12–2)</string>
-    <string id="SetOuter3">Зовнішнє поле: право (2–4)</string>
-    <string id="SetOuter4">Зовнішнє поле: низ-право (4–6)</string>
-    <string id="SetOuter5">Зовнішнє поле: низ-ліво (6–8)</string>
-    <string id="SetOuter6">Зовнішнє поле: ліво (8–10)</string>
-    <string id="SetCenterTop">Центральне верхнє поле</string>
-    <string id="SetCenterBot">Центральне нижнє поле</string>
+    <!-- [2] Кольори: фон, час, безель -->
+    <string id="SetBgColor">[Час] Колір фону</string>
+    <string id="SetHourColor">[Час] Колір годин (залиті)</string>
+    <string id="SetMinuteColor">[Час] Колір хвилин (контурні)</string>
+    <string id="SetTickColor">[Час] Колір поділок безеля</string>
 
-    <string id="SetGauge1">Верхній прогрес-бар (дані)</string>
-    <string id="SetTopBarSegs">Верхній прогрес-бар: сегменти</string>
-    <string id="SetTopBarStyle">Верхній прогрес-бар: стиль</string>
-    <string id="SetGauge2">Нижній прогрес-бар (дані)</string>
-    <string id="SetBotBarSegs">Нижній прогрес-бар: сегменти</string>
-    <string id="SetBotBarStyle">Нижній прогрес-бар: стиль</string>
+    <!-- [3] Кольори: описи та показники -->
+    <string id="SetRingLabelColor">[Текст] Коло: колір описів</string>
+    <string id="SetRingValueColor">[Текст] Коло: колір показників</string>
+    <string id="SetCenterTopLabelColor">[Текст] Центр верх: колір опису</string>
+    <string id="SetCenterTopValueColor">[Текст] Центр верх: колір показника</string>
+    <string id="SetCenterBotLabelColor">[Текст] Центр низ: колір опису</string>
+    <string id="SetCenterBotValueColor">[Текст] Центр низ: колір показника</string>
+
+    <!-- [4] Верхній прогрес-бар -->
+    <string id="SetGauge1">[Верхній бар] Дані</string>
+    <string id="SetTopBarSegs">[Верхній бар] Кількість сегментів</string>
+    <string id="SetTopBarStyle">[Верхній бар] Стиль відображення</string>
+    <string id="SetGauge1Color">[Верхній бар] Колір / Градієнт</string>
+
+    <!-- [5] Нижній прогрес-бар -->
+    <string id="SetGauge2">[Нижній бар] Дані</string>
+    <string id="SetBotBarSegs">[Нижній бар] Кількість сегментів</string>
+    <string id="SetBotBarStyle">[Нижній бар] Стиль відображення</string>
+    <string id="SetGauge2Color">[Нижній бар] Колір / Градієнт</string>
+    <string id="SetDimRingColor">[Бари] Колір неактивних сегментів</string>
+
     <string id="BarStyleFill">Заповнення сегментів + стрілка</string>
     <string id="BarStyleSingle">Акцент одного сегмента + стрілка</string>
     <string id="Seg3">3 сегменти</string>
@@ -43,6 +48,22 @@
     <string id="Seg8">8 сегментів</string>
     <string id="Seg10">10 сегментів</string>
     <string id="Seg12">12 сегментів</string>
+
+    <!-- [6] Поля даних: центр і коло -->
+    <string id="SetCenterTop">[Поля] Центр верх</string>
+    <string id="SetCenterBot">[Поля] Центр низ</string>
+    <string id="SetOuter1">[Поля] Коло: верх-ліво (10–12)</string>
+    <string id="SetOuter2">[Поля] Коло: верх-право (12–2)</string>
+    <string id="SetOuter3">[Поля] Коло: право (2–4)</string>
+    <string id="SetOuter4">[Поля] Коло: низ-право (4–6)</string>
+    <string id="SetOuter5">[Поля] Коло: низ-ліво (6–8)</string>
+    <string id="SetOuter6">[Поля] Коло: ліво (8–10)</string>
+
+    <!-- Градієнти прогрес-барів -->
+    <string id="GradRedGreen">Градієнт: Червоний → Зелений</string>
+    <string id="GradGreenRed">Градієнт: Зелений → Червоний</string>
+    <string id="GradRedPurpleGreen">Градієнт: Червоний → Фіолетовий → Зелений</string>
+    <string id="GradRainbow">Градієнт: Червоний → Зелений → Фіолетовий</string>
 
     <!-- Кольори -->
     <string id="ColBlack">Чорний</string>

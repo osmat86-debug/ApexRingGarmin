@@ -1,39 +1,44 @@
 <strings>
     <string id="AppName">ApexRing</string>
 
-    <!-- Settings titles -->
-    <string id="SetBgColor">Background Color</string>
-    <string id="SetHourColor">Hours Color (Solid)</string>
-    <string id="SetMinuteColor">Minutes Color (Outlined)</string>
-    <string id="SetTickColor">Bezel Ticks Color</string>
-    <string id="SetRingTextColor">Bezel Text Color</string>
-    <string id="SetCenterTopColor">Center Top Field Color</string>
-    <string id="SetCenterBotColor">Center Bottom Field Color</string>
-    <string id="SetGauge1Color">Top Progress Bar Color</string>
-    <string id="SetGauge2Color">Bottom Progress Bar Color</string>
-    <string id="SetDimRingColor">Inactive Segments Color</string>
-    <string id="SetLeadingZero">Leading Zero for Hours</string>
-    <string id="SetPressureUnit">Pressure Unit</string>
-    <string id="SetDialLang">Watchface Language</string>
+    <!-- [1] General -->
+    <string id="SetDialLang">[General] Watchface Language</string>
+    <string id="SetLeadingZero">[General] Leading Zero for Hours</string>
+    <string id="SetPressureUnit">[General] Pressure Unit</string>
+    <string id="SetDescWeight">[General] Label Font Weight</string>
+    <string id="WeightThin">Thin</string>
+    <string id="WeightNormal">Normal</string>
     <string id="LangAuto">Auto (Watch Language)</string>
     <string id="LangEn">English</string>
     <string id="LangUk">Українська</string>
 
-    <string id="SetOuter1">Outer Top-Left (10-12h)</string>
-    <string id="SetOuter2">Outer Top-Right (12-2h)</string>
-    <string id="SetOuter3">Outer Right (2-4h)</string>
-    <string id="SetOuter4">Outer Bottom-Right (4-6h)</string>
-    <string id="SetOuter5">Outer Bottom-Left (6-8h)</string>
-    <string id="SetOuter6">Outer Left (8-10h)</string>
-    <string id="SetCenterTop">Center Top Field</string>
-    <string id="SetCenterBot">Center Bottom Field</string>
+    <!-- [2] Time & Bezel Colors -->
+    <string id="SetBgColor">[Clock] Background Color</string>
+    <string id="SetHourColor">[Clock] Hours Color (Solid)</string>
+    <string id="SetMinuteColor">[Clock] Minutes Color (Outlined)</string>
+    <string id="SetTickColor">[Clock] Bezel Ticks Color</string>
 
-    <string id="SetGauge1">Top Progress Bar (Data)</string>
-    <string id="SetTopBarSegs">Top Progress Bar: Segments</string>
-    <string id="SetTopBarStyle">Top Progress Bar: Style</string>
-    <string id="SetGauge2">Bottom Progress Bar (Data)</string>
-    <string id="SetBotBarSegs">Bottom Progress Bar: Segments</string>
-    <string id="SetBotBarStyle">Bottom Progress Bar: Style</string>
+    <!-- [3] Text Colors (Labels & Values) -->
+    <string id="SetRingLabelColor">[Text] Bezel: Labels Color</string>
+    <string id="SetRingValueColor">[Text] Bezel: Values Color</string>
+    <string id="SetCenterTopLabelColor">[Text] Center Top: Label Color</string>
+    <string id="SetCenterTopValueColor">[Text] Center Top: Value Color</string>
+    <string id="SetCenterBotLabelColor">[Text] Center Bot: Label Color</string>
+    <string id="SetCenterBotValueColor">[Text] Center Bot: Value Color</string>
+
+    <!-- [4] Top Progress Bar -->
+    <string id="SetGauge1">[Top Bar] Data Source</string>
+    <string id="SetTopBarSegs">[Top Bar] Segments Count</string>
+    <string id="SetTopBarStyle">[Top Bar] Display Style</string>
+    <string id="SetGauge1Color">[Top Bar] Color / Gradient</string>
+
+    <!-- [5] Bottom Progress Bar -->
+    <string id="SetGauge2">[Bottom Bar] Data Source</string>
+    <string id="SetBotBarSegs">[Bottom Bar] Segments Count</string>
+    <string id="SetBotBarStyle">[Bottom Bar] Display Style</string>
+    <string id="SetGauge2Color">[Bottom Bar] Color / Gradient</string>
+    <string id="SetDimRingColor">[Bars] Inactive Segments Color</string>
+
     <string id="BarStyleFill">Filled Segments + Arrow</string>
     <string id="BarStyleSingle">Single Active Segment + Arrow</string>
     <string id="Seg3">3 Segments</string>
@@ -43,6 +48,22 @@
     <string id="Seg8">8 Segments</string>
     <string id="Seg10">10 Segments</string>
     <string id="Seg12">12 Segments</string>
+
+    <!-- [6] Data Fields -->
+    <string id="SetCenterTop">[Fields] Center Top</string>
+    <string id="SetCenterBot">[Fields] Center Bottom</string>
+    <string id="SetOuter1">[Fields] Outer Top-Left (10-12h)</string>
+    <string id="SetOuter2">[Fields] Outer Top-Right (12-2h)</string>
+    <string id="SetOuter3">[Fields] Outer Right (2-4h)</string>
+    <string id="SetOuter4">[Fields] Outer Bottom-Right (4-6h)</string>
+    <string id="SetOuter5">[Fields] Outer Bottom-Left (6-8h)</string>
+    <string id="SetOuter6">[Fields] Outer Left (8-10h)</string>
+
+    <!-- Gradients -->
+    <string id="GradRedGreen">Gradient: Red → Green</string>
+    <string id="GradGreenRed">Gradient: Green → Red</string>
+    <string id="GradRedPurpleGreen">Gradient: Red → Purple → Green</string>
+    <string id="GradRainbow">Gradient: Red → Green → Purple</string>
 
     <!-- Colors -->
     <string id="ColBlack">Black</string>

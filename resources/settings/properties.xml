@@ -1,32 +1,43 @@
 <properties>
+    <!-- Загальні -->
+    <property id="DialLang" type="number">0</property>
+    <property id="LeadingZero" type="boolean">true</property>
+    <property id="PressureUnit" type="number">0</property>
+    <property id="DescWeight" type="number">0</property>
+
+    <!-- Кольори: фон, час, безель -->
     <property id="BgColor" type="number">0</property>
     <property id="HourColor" type="number">16777215</property>
     <property id="MinuteColor" type="number">16711680</property>
     <property id="TickColor" type="number">16711680</property>
-    <property id="RingTextColor" type="number">16777215</property>
-    <property id="CenterTopColor" type="number">16777215</property>
-    <property id="CenterBotColor" type="number">16777215</property>
+
+    <!-- Кольори: описи та показники окремо -->
+    <property id="RingLabelColor" type="number">11184810</property>
+    <property id="RingValueColor" type="number">16777215</property>
+    <property id="CenterTopLabelColor" type="number">11184810</property>
+    <property id="CenterTopValueColor" type="number">16777215</property>
+    <property id="CenterBotLabelColor" type="number">11184810</property>
+    <property id="CenterBotValueColor" type="number">16777215</property>
+
+    <!-- Прогрес-бари (негативні значення кольору = режими градієнта) -->
+    <property id="Gauge1" type="number">0</property>
+    <property id="TopBarSegs" type="number">5</property>
+    <property id="TopBarStyle" type="number">1</property>
     <property id="Gauge1Color" type="number">11206485</property>
+
+    <property id="Gauge2" type="number">1</property>
+    <property id="BotBarSegs" type="number">5</property>
+    <property id="BotBarStyle" type="number">1</property>
     <property id="Gauge2Color" type="number">43775</property>
     <property id="DimRingColor" type="number">5592405</property>
 
-    <property id="LeadingZero" type="boolean">true</property>
-    <property id="PressureUnit" type="number">0</property>
-    <property id="DialLang" type="number">0</property>
-
+    <!-- Поля даних -->
+    <property id="CenterTop" type="number">8</property>
+    <property id="CenterBot" type="number">7</property>
     <property id="Outer1" type="number">0</property>
     <property id="Outer2" type="number">1</property>
     <property id="Outer3" type="number">3</property>
     <property id="Outer4" type="number">4</property>
     <property id="Outer5" type="number">5</property>
     <property id="Outer6" type="number">6</property>
-    <property id="CenterTop" type="number">8</property>
-    <property id="CenterBot" type="number">7</property>
-
-    <property id="Gauge1" type="number">0</property>
-    <property id="TopBarSegs" type="number">5</property>
-    <property id="TopBarStyle" type="number">0</property>
-    <property id="Gauge2" type="number">1</property>
-    <property id="BotBarSegs" type="number">5</property>
-    <property id="BotBarStyle" type="number">0</property>
 </properties>

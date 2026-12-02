@@ -2,17 +2,23 @@ import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.Math;
 
-// Draws crisp curved text along a circular arc with distinct font weights:
-// THIN weight for field labels (e.g. "STEPS", "КРОКИ", "JUNE FRI")
-// BOLD weight for metric values (e.g. "8455", "65%", "28").
-// Uses native Graphics.Dc.drawRadialText + VectorFont on API 4.2+ devices,
-// and an optimized rotated vector stroke font with dual pen widths on MIP / API 3.2+ devices.
+// Draws crisp curved bezel text AND straight center text with:
+// - Strictly identical character height for labels and values (no mismatched baselines!)
+// - Selectable label weight: Thin (0) or Normal (1), paired with Bold values
+// - Separate colors for labels (descriptions) and values (metrics)
+// Uses native VectorFont on API 4.2+ devices and crisp vector stroke font on MIP / Fenix 6.
 class ApexRingCurvedText {
 
     private var _vThin as Graphics.VectorFont?;
+    private var _vNorm as Graphics.VectorFont?;
     private var _vBold as Graphics.VectorFont?;
     private var _hasRadial as Boolean = false;
     private var _strokes as Dictionary<Char, Array<Number> >;
+
+    // Current style state (avoids exceeding Monkey C 9-argument limit)
+    private var _lblCol as Number = 0xAAAAAA;
+    private var _valCol as Number = 0xFFFFFF;
+    private var _descWeight as Number = 0; // 0=Thin, 1=Normal
 
     function initialize() {
         // Compact 4x6 vector stroke font: (x0<<12)|(y0<<8)|(x1<<4)|y1
@@ -98,39 +104,51 @@ class ApexRingCurvedText {
         } as Dictionary<Char, Array<Number> >;
     }
 
+    function setStyle(lblCol as Number, valCol as Number, descWeight as Number) as Void {
+        _lblCol = lblCol;
+        _valCol = valCol;
+        _descWeight = descWeight;
+    }
+
     function initFont(screenW as Number) as Void {
         _vThin = null;
+        _vNorm = null;
         _vBold = null;
         _hasRadial = false;
         if (Graphics has :getVectorFont && Graphics has :RADIAL_TEXT_DIRECTION_CLOCKWISE) {
-            var szThin = ((screenW * 0.051) + 0.5).toNumber();
-            var szBold = ((screenW * 0.056) + 0.5).toNumber();
-            if (szThin < 13) { szThin = 13; }
-            if (szBold < 14) { szBold = 14; }
+            // Strictly identical pixel height for Thin, Normal, and Bold!
+            var sz = ((screenW * 0.054) + 0.5).toNumber();
+            if (sz < 14) { sz = 14; }
             try {
                 _vThin = Graphics.getVectorFont({
+                    :face => ["RobotoCondensedLight", "RobotoLight", "RobotoCondensedRegular", "RobotoRegular"],
+                    :size => sz
+                });
+                _vNorm = Graphics.getVectorFont({
                     :face => ["RobotoCondensedRegular", "RobotoRegular", "Swiss721Regular"],
-                    :size => szThin
+                    :size => sz
                 });
                 _vBold = Graphics.getVectorFont({
                     :face => ["RobotoCondensedBold", "RobotoBold", "BionicBold"],
-                    :size => szBold
+                    :size => sz
                 });
-                if (_vThin == null) { _vThin = _vBold; }
-                if (_vBold == null) { _vBold = _vThin; }
+                if (_vThin == null) { _vThin = _vNorm; }
+                if (_vNorm == null) { _vNorm = _vThin; }
+                if (_vBold == null) { _vBold = _vNorm; }
                 if (_vThin != null && _vBold != null) {
                     _hasRadial = true;
                 }
             } catch (e) {
                 _vThin = null;
+                _vNorm = null;
                 _vBold = null;
                 _hasRadial = false;
             }
         }
     }
 
-    // Draws a [label, value] pair along a circular arc:
-    // label in THIN weight, value in BOLD weight (matching reference dial typography).
+    // Draws a [label, value] pair along a circular arc with identical height,
+    // separate colors (_lblCol / _valCol), and configurable label weight (_descWeight).
     function drawArcPair(
         dc as Graphics.Dc,
         lbl as String,
@@ -150,44 +168,48 @@ class ApexRingCurvedText {
                 : Graphics.RADIAL_TEXT_DIRECTION_COUNTER_CLOCKWISE;
             var rLbl = replaceStar(lbl);
             var rVal = replaceStar(val);
+            var fLbl = ((_descWeight == 1) && _vNorm != null) ? (_vNorm as Graphics.VectorFont) : (_vThin as Graphics.VectorFont);
+            var fVal = _vBold as Graphics.VectorFont;
 
             if (rVal.length() == 0) {
-                dc.drawRadialText(cx, cy, _vThin as Graphics.VectorFont, rLbl,
+                dc.setColor(_lblCol, Graphics.COLOR_TRANSPARENT);
+                dc.drawRadialText(cx, cy, fLbl, rLbl,
                     Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER,
                     centerDeg.toNumber(), radius.toNumber(), dir);
                 return;
             }
             if (rLbl.length() == 0) {
-                dc.drawRadialText(cx, cy, _vBold as Graphics.VectorFont, rVal,
+                dc.setColor(_valCol, Graphics.COLOR_TRANSPARENT);
+                dc.drawRadialText(cx, cy, fVal, rVal,
                     Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER,
                     centerDeg.toNumber(), radius.toNumber(), dir);
                 return;
             }
 
-            // Compute exact pixel widths so thin label + bold value sit seamlessly centered on centerDeg
             var lblSp = rLbl + " ";
-            var wLbl = dc.getTextWidthInPixels(lblSp, _vThin as Graphics.VectorFont).toFloat();
-            var wVal = dc.getTextWidthInPixels(rVal, _vBold as Graphics.VectorFont).toFloat();
+            var wLbl = dc.getTextWidthInPixels(lblSp, fLbl).toFloat();
+            var wVal = dc.getTextWidthInPixels(rVal, fVal).toFloat();
             var totalW = wLbl + wVal;
             var degPerPx = 180.0 / (Math.PI * radius);
 
-            // Center offset of each piece along reading direction (in degrees)
             var lblOffsetDeg = ((wLbl * 0.5) - (totalW * 0.5)) * degPerPx;
             var valOffsetDeg = ((wLbl + wVal * 0.5) - (totalW * 0.5)) * degPerPx;
 
             var lblDeg = clockwise ? (centerDeg - lblOffsetDeg) : (centerDeg + lblOffsetDeg);
             var valDeg = clockwise ? (centerDeg - valOffsetDeg) : (centerDeg + valOffsetDeg);
 
-            dc.drawRadialText(cx, cy, _vThin as Graphics.VectorFont, rLbl,
+            dc.setColor(_lblCol, Graphics.COLOR_TRANSPARENT);
+            dc.drawRadialText(cx, cy, fLbl, rLbl,
                 Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER,
                 (lblDeg + 0.5).toNumber(), radius.toNumber(), dir);
-            dc.drawRadialText(cx, cy, _vBold as Graphics.VectorFont, rVal,
+            dc.setColor(_valCol, Graphics.COLOR_TRANSPARENT);
+            dc.drawRadialText(cx, cy, fVal, rVal,
                 Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER,
                 (valDeg + 0.5).toNumber(), radius.toNumber(), dir);
             return;
         }
 
-        // Fallback: rotated vector stroke font with THIN pen for label, BOLD pen for value
+        // Fallback: rotated vector stroke font with identical height + dual pen widths & colors
         var fullStr = lbl;
         var boldStart = lbl.length();
         if (lbl.length() > 0 && val.length() > 0) {
@@ -202,7 +224,7 @@ class ApexRingCurvedText {
         var n = chars.size();
         if (n == 0) { return; }
 
-        var charH = screenW * 0.043;
+        var charH = screenW * 0.044;
         var charW = charH * 0.62;
         var stepArc = charW * 1.38;
         var maxArcLen = radius * (48.0 * Math.PI / 180.0);
@@ -215,19 +237,26 @@ class ApexRingCurvedText {
 
         var dTheta = stepArc / radius;
         var centerRad = centerDeg * Math.PI / 180.0;
-        var thinPen = (screenW >= 360) ? 2 : 1;
-        var boldPen = (screenW >= 360) ? 4 : 2;
+        var lblPen = (_descWeight == 1) ? ((screenW >= 360) ? 3 : 2) : ((screenW >= 360) ? 2 : 1);
+        var valPen = (screenW >= 360) ? 4 : 2;
         var curPen = -1;
+        var curCol = -1;
 
         for (var i = 0; i < n; i++) {
             var ch = chars[i];
             var segs = _strokes[ch];
             if (segs == null || segs.size() == 0) { continue; }
 
-            var wantPen = (i >= boldStart) ? boldPen : thinPen;
+            var isVal = (i >= boldStart);
+            var wantPen = isVal ? valPen : lblPen;
+            var wantCol = isVal ? _valCol : _lblCol;
             if (wantPen != curPen) {
                 dc.setPenWidth(wantPen);
                 curPen = wantPen;
+            }
+            if (wantCol != curCol) {
+                dc.setColor(wantCol, Graphics.COLOR_TRANSPARENT);
+                curCol = wantCol;
             }
 
             var offset = (i - (n - 1) / 2.0) * dTheta;
@@ -260,6 +289,84 @@ class ApexRingCurvedText {
                     (by + lx0 * ty + ly0 * uy + 0.5).toNumber(),
                     (bx + lx1 * tx + ly1 * ux + 0.5).toNumber(),
                     (by + lx1 * ty + ly1 * uy + 0.5).toNumber()
+                );
+            }
+        }
+        dc.setPenWidth(1);
+    }
+
+    // Draws a horizontal centered [label, value] pair with STRICTLY IDENTICAL character height
+    // (fixes mismatched FONT_XTINY vs FONT_TINY heights on Fenix 6 / MIP watches!).
+    function drawStraightPair(
+        dc as Graphics.Dc,
+        lbl as String,
+        val as String,
+        cx as Number,
+        cy as Number,
+        charH as Float,
+        screenW as Number
+    ) as Void {
+        var fullStr = lbl;
+        var boldStart = lbl.length();
+        if (lbl.length() > 0 && val.length() > 0) {
+            fullStr = lbl + " " + val;
+            boldStart = lbl.length() + 1;
+        } else if (lbl.length() == 0) {
+            fullStr = val;
+            boldStart = 0;
+        }
+
+        var chars = fullStr.toCharArray();
+        var n = chars.size();
+        if (n == 0) { return; }
+
+        var charW = charH * 0.60;
+        var stepX = charW * 1.38;
+        var maxW = screenW * 0.58;
+        if (n * stepX > maxW) {
+            var sc = maxW / (n * stepX);
+            stepX *= sc;
+            charW *= sc;
+            charH *= sc;
+        }
+
+        var totalW = (n - 1) * stepX + charW;
+        var startX = cx - totalW * 0.5 + charW * 0.5;
+        var lblPen = (_descWeight == 1) ? ((screenW >= 360) ? 3 : 2) : ((screenW >= 360) ? 2 : 1);
+        var valPen = (screenW >= 360) ? 4 : 3;
+        var curPen = -1;
+        var curCol = -1;
+
+        for (var i = 0; i < n; i++) {
+            var ch = chars[i];
+            var segs = _strokes[ch];
+            if (segs == null || segs.size() == 0) { continue; }
+
+            var isVal = (i >= boldStart);
+            var wantPen = isVal ? valPen : lblPen;
+            var wantCol = isVal ? _valCol : _lblCol;
+            if (wantPen != curPen) {
+                dc.setPenWidth(wantPen);
+                curPen = wantPen;
+            }
+            if (wantCol != curCol) {
+                dc.setColor(wantCol, Graphics.COLOR_TRANSPARENT);
+                curCol = wantCol;
+            }
+
+            var bx = startX + i * stepX;
+            for (var s = 0; s < segs.size(); s++) {
+                var code = segs[s] as Number;
+                var x0 = ((code >> 12) & 0xF) - 2.0;
+                var y0 = ((code >> 8) & 0xF) - 3.0;
+                var x1 = ((code >> 4) & 0xF) - 2.0;
+                var y1 = (code & 0xF) - 3.0;
+
+                dc.drawLine(
+                    (bx + (x0 / 4.0) * charW + 0.5).toNumber(),
+                    (cy + (y0 / 6.0) * charH + 0.5).toNumber(),
+                    (bx + (x1 / 4.0) * charW + 0.5).toNumber(),
+                    (cy + (y1 / 6.0) * charH + 0.5).toNumber()
                 );
             }
         }

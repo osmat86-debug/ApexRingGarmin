@@ -57,19 +57,20 @@ HOW TO CUSTOMIZE:
 Open Garmin Connect IQ app on your phone → My Device → My Watch Faces → ApexRing → Settings.
 ```
 
-### What's New (v1.1.0)
+### What's New (v1.4.0)
 ```text
-v1.1.0:
-- Added full Ukrainian language support (Connect IQ app settings + on-watch labels, dates, and statuses)
-- Added Watchface Language setting: Auto (Watch Language), English, or Українська
-- Built-in Ukrainian Cyrillic curved vector font fallback for MIP / Fenix 6 devices
+v1.4.0:
+- Fixed equal font height for labels & values across all MIP and AMOLED watches
+- Progress bar arrows now sit strictly centered on the active segment pointing outward toward the arc
+- Added 4 conditional gradient modes for progress bars (Red→Purple→Green, Red→Green, Green→Red, Rainbow)
+- Added separate colors for descriptions (labels) and metric values (outer ring & center fields)
+- Added label font weight toggle (Thin / Normal)
+- Structured settings into clear sections ([General], [Clock], [Text], [Top Bar], [Bottom Bar], [Fields])
 
-v1.0.0:
-- 6 curved outer bezel data fields + 2 center data fields (21 data sources each)
-- 2 live inner ring gauges with directional arrows
-- 7 independent color settings
-- AMOLED burn-in safe Always-On Display
-- Support for 60+ round Garmin watches
+v1.3.0:
+- Fully decoupled colors for Hours, Minutes, Bezel Ticks, Center Top, Center Bottom, and Inactive Segments
+- Independent styles & segment counts (3–12) for Top and Bottom progress bars
+- Full Ukrainian & English localization
 ```
 
 ---

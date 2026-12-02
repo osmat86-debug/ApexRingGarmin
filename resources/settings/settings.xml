@@ -1,4 +1,32 @@
 <settings>
+    <!-- ==================== [1] ЗАГАЛЬНІ ==================== -->
+    <setting propertyKey="@Properties.DialLang" title="@Strings.SetDialLang">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.LangAuto</listEntry>
+            <listEntry value="1">@Strings.LangEn</listEntry>
+            <listEntry value="2">@Strings.LangUk</listEntry>
+        </settingConfig>
+    </setting>
+
+    <setting propertyKey="@Properties.LeadingZero" title="@Strings.SetLeadingZero">
+        <settingConfig type="boolean"/>
+    </setting>
+
+    <setting propertyKey="@Properties.PressureUnit" title="@Strings.SetPressureUnit">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.PressHpa</listEntry>
+            <listEntry value="1">@Strings.PressMmhg</listEntry>
+        </settingConfig>
+    </setting>
+
+    <setting propertyKey="@Properties.DescWeight" title="@Strings.SetDescWeight">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.WeightThin</listEntry>
+            <listEntry value="1">@Strings.WeightNormal</listEntry>
+        </settingConfig>
+    </setting>
+
+    <!-- ==================== [2] ЧАС І БЕЗЕЛЬ ==================== -->
     <setting propertyKey="@Properties.BgColor" title="@Strings.SetBgColor">
         <settingConfig type="list">
             <listEntry value="0">@Strings.ColBlack</listEntry>
@@ -19,6 +47,7 @@
             <listEntry value="65280">@Strings.ColGreen</listEntry>
             <listEntry value="43775">@Strings.ColCyan</listEntry>
             <listEntry value="22015">@Strings.ColBlue</listEntry>
+            <listEntry value="11163135">@Strings.ColPurple</listEntry>
             <listEntry value="16733610">@Strings.ColPink</listEntry>
             <listEntry value="11184810">@Strings.ColSilver</listEntry>
             <listEntry value="0">@Strings.ColBlack</listEntry>
@@ -61,20 +90,23 @@
         </settingConfig>
     </setting>
 
-    <setting propertyKey="@Properties.RingTextColor" title="@Strings.SetRingTextColor">
+    <!-- ==================== [3] КОЛЬОРИ ТЕКСТУ ==================== -->
+    <setting propertyKey="@Properties.RingLabelColor" title="@Strings.SetRingLabelColor">
         <settingConfig type="list">
-            <listEntry value="16777215">@Strings.ColWhite</listEntry>
             <listEntry value="11184810">@Strings.ColSilver</listEntry>
+            <listEntry value="16777215">@Strings.ColWhite</listEntry>
             <listEntry value="43775">@Strings.ColCyan</listEntry>
             <listEntry value="11206485">@Strings.ColLime</listEntry>
             <listEntry value="16733440">@Strings.ColOrange</listEntry>
             <listEntry value="16776960">@Strings.ColYellow</listEntry>
             <listEntry value="16711680">@Strings.ColRed</listEntry>
+            <listEntry value="11163135">@Strings.ColPurple</listEntry>
+            <listEntry value="5592405">@Strings.ColDkGray</listEntry>
             <listEntry value="0">@Strings.ColBlack</listEntry>
         </settingConfig>
     </setting>
 
-    <setting propertyKey="@Properties.CenterTopColor" title="@Strings.SetCenterTopColor">
+    <setting propertyKey="@Properties.RingValueColor" title="@Strings.SetRingValueColor">
         <settingConfig type="list">
             <listEntry value="16777215">@Strings.ColWhite</listEntry>
             <listEntry value="11184810">@Strings.ColSilver</listEntry>
@@ -83,11 +115,26 @@
             <listEntry value="16733440">@Strings.ColOrange</listEntry>
             <listEntry value="16776960">@Strings.ColYellow</listEntry>
             <listEntry value="16711680">@Strings.ColRed</listEntry>
+            <listEntry value="11163135">@Strings.ColPurple</listEntry>
             <listEntry value="0">@Strings.ColBlack</listEntry>
         </settingConfig>
     </setting>
 
-    <setting propertyKey="@Properties.CenterBotColor" title="@Strings.SetCenterBotColor">
+    <setting propertyKey="@Properties.CenterTopLabelColor" title="@Strings.SetCenterTopLabelColor">
+        <settingConfig type="list">
+            <listEntry value="11184810">@Strings.ColSilver</listEntry>
+            <listEntry value="16777215">@Strings.ColWhite</listEntry>
+            <listEntry value="43775">@Strings.ColCyan</listEntry>
+            <listEntry value="11206485">@Strings.ColLime</listEntry>
+            <listEntry value="16733440">@Strings.ColOrange</listEntry>
+            <listEntry value="16776960">@Strings.ColYellow</listEntry>
+            <listEntry value="16711680">@Strings.ColRed</listEntry>
+            <listEntry value="11163135">@Strings.ColPurple</listEntry>
+            <listEntry value="0">@Strings.ColBlack</listEntry>
+        </settingConfig>
+    </setting>
+
+    <setting propertyKey="@Properties.CenterTopValueColor" title="@Strings.SetCenterTopValueColor">
         <settingConfig type="list">
             <listEntry value="16777215">@Strings.ColWhite</listEntry>
             <listEntry value="11184810">@Strings.ColSilver</listEntry>
@@ -96,31 +143,136 @@
             <listEntry value="16733440">@Strings.ColOrange</listEntry>
             <listEntry value="16776960">@Strings.ColYellow</listEntry>
             <listEntry value="16711680">@Strings.ColRed</listEntry>
+            <listEntry value="11163135">@Strings.ColPurple</listEntry>
             <listEntry value="0">@Strings.ColBlack</listEntry>
+        </settingConfig>
+    </setting>
+
+    <setting propertyKey="@Properties.CenterBotLabelColor" title="@Strings.SetCenterBotLabelColor">
+        <settingConfig type="list">
+            <listEntry value="11184810">@Strings.ColSilver</listEntry>
+            <listEntry value="16777215">@Strings.ColWhite</listEntry>
+            <listEntry value="43775">@Strings.ColCyan</listEntry>
+            <listEntry value="11206485">@Strings.ColLime</listEntry>
+            <listEntry value="16733440">@Strings.ColOrange</listEntry>
+            <listEntry value="16776960">@Strings.ColYellow</listEntry>
+            <listEntry value="16711680">@Strings.ColRed</listEntry>
+            <listEntry value="11163135">@Strings.ColPurple</listEntry>
+            <listEntry value="0">@Strings.ColBlack</listEntry>
+        </settingConfig>
+    </setting>
+
+    <setting propertyKey="@Properties.CenterBotValueColor" title="@Strings.SetCenterBotValueColor">
+        <settingConfig type="list">
+            <listEntry value="16777215">@Strings.ColWhite</listEntry>
+            <listEntry value="11184810">@Strings.ColSilver</listEntry>
+            <listEntry value="43775">@Strings.ColCyan</listEntry>
+            <listEntry value="11206485">@Strings.ColLime</listEntry>
+            <listEntry value="16733440">@Strings.ColOrange</listEntry>
+            <listEntry value="16776960">@Strings.ColYellow</listEntry>
+            <listEntry value="16711680">@Strings.ColRed</listEntry>
+            <listEntry value="11163135">@Strings.ColPurple</listEntry>
+            <listEntry value="0">@Strings.ColBlack</listEntry>
+        </settingConfig>
+    </setting>
+
+    <!-- ==================== [4] ВЕРХНІЙ ПРОГРЕС-БАР ==================== -->
+    <setting propertyKey="@Properties.Gauge1" title="@Strings.SetGauge1">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.GaugeSolarBat</listEntry>
+            <listEntry value="1">@Strings.GaugeHr</listEntry>
+            <listEntry value="2">@Strings.GaugeBat</listEntry>
+            <listEntry value="3">@Strings.GaugeSteps</listEntry>
+            <listEntry value="4">@Strings.GaugeBodyBat</listEntry>
+            <listEntry value="5">@Strings.GaugeStress</listEntry>
+            <listEntry value="6">@Strings.GaugeCal</listEntry>
+            <listEntry value="7">@Strings.GaugeOff</listEntry>
+        </settingConfig>
+    </setting>
+
+    <setting propertyKey="@Properties.TopBarSegs" title="@Strings.SetTopBarSegs">
+        <settingConfig type="list">
+            <listEntry value="3">@Strings.Seg3</listEntry>
+            <listEntry value="4">@Strings.Seg4</listEntry>
+            <listEntry value="5">@Strings.Seg5</listEntry>
+            <listEntry value="6">@Strings.Seg6</listEntry>
+            <listEntry value="8">@Strings.Seg8</listEntry>
+            <listEntry value="10">@Strings.Seg10</listEntry>
+            <listEntry value="12">@Strings.Seg12</listEntry>
+        </settingConfig>
+    </setting>
+
+    <setting propertyKey="@Properties.TopBarStyle" title="@Strings.SetTopBarStyle">
+        <settingConfig type="list">
+            <listEntry value="1">@Strings.BarStyleSingle</listEntry>
+            <listEntry value="0">@Strings.BarStyleFill</listEntry>
         </settingConfig>
     </setting>
 
     <setting propertyKey="@Properties.Gauge1Color" title="@Strings.SetGauge1Color">
         <settingConfig type="list">
+            <listEntry value="-3">@Strings.GradRedPurpleGreen</listEntry>
+            <listEntry value="-1">@Strings.GradRedGreen</listEntry>
+            <listEntry value="-2">@Strings.GradGreenRed</listEntry>
+            <listEntry value="-4">@Strings.GradRainbow</listEntry>
             <listEntry value="11206485">@Strings.ColLime</listEntry>
             <listEntry value="65280">@Strings.ColGreen</listEntry>
             <listEntry value="43775">@Strings.ColCyan</listEntry>
             <listEntry value="16711680">@Strings.ColRed</listEntry>
             <listEntry value="16733440">@Strings.ColOrange</listEntry>
             <listEntry value="16776960">@Strings.ColYellow</listEntry>
+            <listEntry value="11163135">@Strings.ColPurple</listEntry>
             <listEntry value="16733610">@Strings.ColPink</listEntry>
             <listEntry value="16777215">@Strings.ColWhite</listEntry>
         </settingConfig>
     </setting>
 
+    <!-- ==================== [5] НИЖНІЙ ПРОГРЕС-БАР ==================== -->
+    <setting propertyKey="@Properties.Gauge2" title="@Strings.SetGauge2">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.GaugeSolarBat</listEntry>
+            <listEntry value="1">@Strings.GaugeHr</listEntry>
+            <listEntry value="2">@Strings.GaugeBat</listEntry>
+            <listEntry value="3">@Strings.GaugeSteps</listEntry>
+            <listEntry value="4">@Strings.GaugeBodyBat</listEntry>
+            <listEntry value="5">@Strings.GaugeStress</listEntry>
+            <listEntry value="6">@Strings.GaugeCal</listEntry>
+            <listEntry value="7">@Strings.GaugeOff</listEntry>
+        </settingConfig>
+    </setting>
+
+    <setting propertyKey="@Properties.BotBarSegs" title="@Strings.SetBotBarSegs">
+        <settingConfig type="list">
+            <listEntry value="3">@Strings.Seg3</listEntry>
+            <listEntry value="4">@Strings.Seg4</listEntry>
+            <listEntry value="5">@Strings.Seg5</listEntry>
+            <listEntry value="6">@Strings.Seg6</listEntry>
+            <listEntry value="8">@Strings.Seg8</listEntry>
+            <listEntry value="10">@Strings.Seg10</listEntry>
+            <listEntry value="12">@Strings.Seg12</listEntry>
+        </settingConfig>
+    </setting>
+
+    <setting propertyKey="@Properties.BotBarStyle" title="@Strings.SetBotBarStyle">
+        <settingConfig type="list">
+            <listEntry value="1">@Strings.BarStyleSingle</listEntry>
+            <listEntry value="0">@Strings.BarStyleFill</listEntry>
+        </settingConfig>
+    </setting>
+
     <setting propertyKey="@Properties.Gauge2Color" title="@Strings.SetGauge2Color">
         <settingConfig type="list">
+            <listEntry value="-3">@Strings.GradRedPurpleGreen</listEntry>
+            <listEntry value="-1">@Strings.GradRedGreen</listEntry>
+            <listEntry value="-2">@Strings.GradGreenRed</listEntry>
+            <listEntry value="-4">@Strings.GradRainbow</listEntry>
             <listEntry value="43775">@Strings.ColCyan</listEntry>
             <listEntry value="65535">@Strings.ColAqua</listEntry>
             <listEntry value="11206485">@Strings.ColLime</listEntry>
             <listEntry value="16711680">@Strings.ColRed</listEntry>
             <listEntry value="16733440">@Strings.ColOrange</listEntry>
             <listEntry value="16776960">@Strings.ColYellow</listEntry>
+            <listEntry value="11163135">@Strings.ColPurple</listEntry>
             <listEntry value="16733610">@Strings.ColPink</listEntry>
             <listEntry value="16777215">@Strings.ColWhite</listEntry>
         </settingConfig>
@@ -135,22 +287,58 @@
         </settingConfig>
     </setting>
 
-    <setting propertyKey="@Properties.LeadingZero" title="@Strings.SetLeadingZero">
-        <settingConfig type="boolean"/>
-    </setting>
-
-    <setting propertyKey="@Properties.PressureUnit" title="@Strings.SetPressureUnit">
+    <!-- ==================== [6] ПОЛЯ ДАНИХ ==================== -->
+    <setting propertyKey="@Properties.CenterTop" title="@Strings.SetCenterTop">
         <settingConfig type="list">
-            <listEntry value="0">@Strings.PressHpa</listEntry>
-            <listEntry value="1">@Strings.PressMmhg</listEntry>
+            <listEntry value="0">@Strings.FldDate</listEntry>
+            <listEntry value="1">@Strings.FldWeatherHL</listEntry>
+            <listEntry value="2">@Strings.FldWeatherTemp</listEntry>
+            <listEntry value="3">@Strings.FldSolar</listEntry>
+            <listEntry value="4">@Strings.FldHr</listEntry>
+            <listEntry value="5">@Strings.FldAlt</listEntry>
+            <listEntry value="6">@Strings.FldSteps</listEntry>
+            <listEntry value="7">@Strings.FldVo2</listEntry>
+            <listEntry value="8">@Strings.FldStatus</listEntry>
+            <listEntry value="9">@Strings.FldBat</listEntry>
+            <listEntry value="10">@Strings.FldBatDays</listEntry>
+            <listEntry value="11">@Strings.FldCal</listEntry>
+            <listEntry value="12">@Strings.FldDist</listEntry>
+            <listEntry value="13">@Strings.FldBodyBat</listEntry>
+            <listEntry value="14">@Strings.FldStress</listEntry>
+            <listEntry value="15">@Strings.FldSpo2</listEntry>
+            <listEntry value="16">@Strings.FldFloors</listEntry>
+            <listEntry value="17">@Strings.FldPress</listEntry>
+            <listEntry value="18">@Strings.FldSun</listEntry>
+            <listEntry value="19">@Strings.FldRhr</listEntry>
+            <listEntry value="20">@Strings.FldNotif</listEntry>
+            <listEntry value="21">@Strings.FldOff</listEntry>
         </settingConfig>
     </setting>
 
-    <setting propertyKey="@Properties.DialLang" title="@Strings.SetDialLang">
+    <setting propertyKey="@Properties.CenterBot" title="@Strings.SetCenterBot">
         <settingConfig type="list">
-            <listEntry value="0">@Strings.LangAuto</listEntry>
-            <listEntry value="1">@Strings.LangEn</listEntry>
-            <listEntry value="2">@Strings.LangUk</listEntry>
+            <listEntry value="0">@Strings.FldDate</listEntry>
+            <listEntry value="1">@Strings.FldWeatherHL</listEntry>
+            <listEntry value="2">@Strings.FldWeatherTemp</listEntry>
+            <listEntry value="3">@Strings.FldSolar</listEntry>
+            <listEntry value="4">@Strings.FldHr</listEntry>
+            <listEntry value="5">@Strings.FldAlt</listEntry>
+            <listEntry value="6">@Strings.FldSteps</listEntry>
+            <listEntry value="7">@Strings.FldVo2</listEntry>
+            <listEntry value="8">@Strings.FldStatus</listEntry>
+            <listEntry value="9">@Strings.FldBat</listEntry>
+            <listEntry value="10">@Strings.FldBatDays</listEntry>
+            <listEntry value="11">@Strings.FldCal</listEntry>
+            <listEntry value="12">@Strings.FldDist</listEntry>
+            <listEntry value="13">@Strings.FldBodyBat</listEntry>
+            <listEntry value="14">@Strings.FldStress</listEntry>
+            <listEntry value="15">@Strings.FldSpo2</listEntry>
+            <listEntry value="16">@Strings.FldFloors</listEntry>
+            <listEntry value="17">@Strings.FldPress</listEntry>
+            <listEntry value="18">@Strings.FldSun</listEntry>
+            <listEntry value="19">@Strings.FldRhr</listEntry>
+            <listEntry value="20">@Strings.FldNotif</listEntry>
+            <listEntry value="21">@Strings.FldOff</listEntry>
         </settingConfig>
     </setting>
 
@@ -313,124 +501,6 @@
             <listEntry value="19">@Strings.FldRhr</listEntry>
             <listEntry value="20">@Strings.FldNotif</listEntry>
             <listEntry value="21">@Strings.FldOff</listEntry>
-        </settingConfig>
-    </setting>
-
-    <setting propertyKey="@Properties.CenterTop" title="@Strings.SetCenterTop">
-        <settingConfig type="list">
-            <listEntry value="0">@Strings.FldDate</listEntry>
-            <listEntry value="1">@Strings.FldWeatherHL</listEntry>
-            <listEntry value="2">@Strings.FldWeatherTemp</listEntry>
-            <listEntry value="3">@Strings.FldSolar</listEntry>
-            <listEntry value="4">@Strings.FldHr</listEntry>
-            <listEntry value="5">@Strings.FldAlt</listEntry>
-            <listEntry value="6">@Strings.FldSteps</listEntry>
-            <listEntry value="7">@Strings.FldVo2</listEntry>
-            <listEntry value="8">@Strings.FldStatus</listEntry>
-            <listEntry value="9">@Strings.FldBat</listEntry>
-            <listEntry value="10">@Strings.FldBatDays</listEntry>
-            <listEntry value="11">@Strings.FldCal</listEntry>
-            <listEntry value="12">@Strings.FldDist</listEntry>
-            <listEntry value="13">@Strings.FldBodyBat</listEntry>
-            <listEntry value="14">@Strings.FldStress</listEntry>
-            <listEntry value="15">@Strings.FldSpo2</listEntry>
-            <listEntry value="16">@Strings.FldFloors</listEntry>
-            <listEntry value="17">@Strings.FldPress</listEntry>
-            <listEntry value="18">@Strings.FldSun</listEntry>
-            <listEntry value="19">@Strings.FldRhr</listEntry>
-            <listEntry value="20">@Strings.FldNotif</listEntry>
-            <listEntry value="21">@Strings.FldOff</listEntry>
-        </settingConfig>
-    </setting>
-
-    <setting propertyKey="@Properties.CenterBot" title="@Strings.SetCenterBot">
-        <settingConfig type="list">
-            <listEntry value="0">@Strings.FldDate</listEntry>
-            <listEntry value="1">@Strings.FldWeatherHL</listEntry>
-            <listEntry value="2">@Strings.FldWeatherTemp</listEntry>
-            <listEntry value="3">@Strings.FldSolar</listEntry>
-            <listEntry value="4">@Strings.FldHr</listEntry>
-            <listEntry value="5">@Strings.FldAlt</listEntry>
-            <listEntry value="6">@Strings.FldSteps</listEntry>
-            <listEntry value="7">@Strings.FldVo2</listEntry>
-            <listEntry value="8">@Strings.FldStatus</listEntry>
-            <listEntry value="9">@Strings.FldBat</listEntry>
-            <listEntry value="10">@Strings.FldBatDays</listEntry>
-            <listEntry value="11">@Strings.FldCal</listEntry>
-            <listEntry value="12">@Strings.FldDist</listEntry>
-            <listEntry value="13">@Strings.FldBodyBat</listEntry>
-            <listEntry value="14">@Strings.FldStress</listEntry>
-            <listEntry value="15">@Strings.FldSpo2</listEntry>
-            <listEntry value="16">@Strings.FldFloors</listEntry>
-            <listEntry value="17">@Strings.FldPress</listEntry>
-            <listEntry value="18">@Strings.FldSun</listEntry>
-            <listEntry value="19">@Strings.FldRhr</listEntry>
-            <listEntry value="20">@Strings.FldNotif</listEntry>
-            <listEntry value="21">@Strings.FldOff</listEntry>
-        </settingConfig>
-    </setting>
-
-    <setting propertyKey="@Properties.Gauge1" title="@Strings.SetGauge1">
-        <settingConfig type="list">
-            <listEntry value="0">@Strings.GaugeSolarBat</listEntry>
-            <listEntry value="1">@Strings.GaugeHr</listEntry>
-            <listEntry value="2">@Strings.GaugeBat</listEntry>
-            <listEntry value="3">@Strings.GaugeSteps</listEntry>
-            <listEntry value="4">@Strings.GaugeBodyBat</listEntry>
-            <listEntry value="5">@Strings.GaugeStress</listEntry>
-            <listEntry value="6">@Strings.GaugeCal</listEntry>
-            <listEntry value="7">@Strings.GaugeOff</listEntry>
-        </settingConfig>
-    </setting>
-
-    <setting propertyKey="@Properties.TopBarSegs" title="@Strings.SetTopBarSegs">
-        <settingConfig type="list">
-            <listEntry value="3">@Strings.Seg3</listEntry>
-            <listEntry value="4">@Strings.Seg4</listEntry>
-            <listEntry value="5">@Strings.Seg5</listEntry>
-            <listEntry value="6">@Strings.Seg6</listEntry>
-            <listEntry value="8">@Strings.Seg8</listEntry>
-            <listEntry value="10">@Strings.Seg10</listEntry>
-            <listEntry value="12">@Strings.Seg12</listEntry>
-        </settingConfig>
-    </setting>
-
-    <setting propertyKey="@Properties.TopBarStyle" title="@Strings.SetTopBarStyle">
-        <settingConfig type="list">
-            <listEntry value="0">@Strings.BarStyleFill</listEntry>
-            <listEntry value="1">@Strings.BarStyleSingle</listEntry>
-        </settingConfig>
-    </setting>
-
-    <setting propertyKey="@Properties.Gauge2" title="@Strings.SetGauge2">
-        <settingConfig type="list">
-            <listEntry value="0">@Strings.GaugeSolarBat</listEntry>
-            <listEntry value="1">@Strings.GaugeHr</listEntry>
-            <listEntry value="2">@Strings.GaugeBat</listEntry>
-            <listEntry value="3">@Strings.GaugeSteps</listEntry>
-            <listEntry value="4">@Strings.GaugeBodyBat</listEntry>
-            <listEntry value="5">@Strings.GaugeStress</listEntry>
-            <listEntry value="6">@Strings.GaugeCal</listEntry>
-            <listEntry value="7">@Strings.GaugeOff</listEntry>
-        </settingConfig>
-    </setting>
-
-    <setting propertyKey="@Properties.BotBarSegs" title="@Strings.SetBotBarSegs">
-        <settingConfig type="list">
-            <listEntry value="3">@Strings.Seg3</listEntry>
-            <listEntry value="4">@Strings.Seg4</listEntry>
-            <listEntry value="5">@Strings.Seg5</listEntry>
-            <listEntry value="6">@Strings.Seg6</listEntry>
-            <listEntry value="8">@Strings.Seg8</listEntry>
-            <listEntry value="10">@Strings.Seg10</listEntry>
-            <listEntry value="12">@Strings.Seg12</listEntry>
-        </settingConfig>
-    </setting>
-
-    <setting propertyKey="@Properties.BotBarStyle" title="@Strings.SetBotBarStyle">
-        <settingConfig type="list">
-            <listEntry value="0">@Strings.BarStyleFill</listEntry>
-            <listEntry value="1">@Strings.BarStyleSingle</listEntry>
         </settingConfig>
     </setting>
 </settings>
