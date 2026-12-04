@@ -1,0 +1,138 @@
+<strings>
+    <!-- 1. Общие -->
+    <string id="s0">1. Цветовая тема</string>
+    <string id="s1">Своя</string>
+    <string id="s2">1. Классический Красный</string>
+    <string id="s3">2. Тактический Зелёный</string>
+    <string id="s4">3. Неон Киберпанк</string>
+    <string id="s5">4. Океан Голубой</string>
+    <string id="s6">5. Огненный Янтарь</string>
+    <string id="s7">6. Светлый День</string>
+    <string id="s8">1. Язык циферблата</string>
+    <string id="s9">1. Формат даты</string>
+    <string id="s16">1. Ноль для часов</string>
+    <string id="s17">1. Единицы давления</string>
+    <string id="s18">1. Шрифт описаний</string>
+    <string id="s19">1. Шрифт показателей</string>
+    <string id="s20">Тонкий</string>
+    <string id="s21">Обычный</string>
+    <string id="s22">Жирный</string>
+    <string id="s23">Сверхжирный</string>
+    <string id="s24">Погода: ключ OpenWeather</string>
+    <string id="s25">Погода: интервал OWM</string>
+    <string id="s26">15 мин</string>
+    <string id="s27">30 мин</string>
+    <string id="s28">60 мин</string>
+
+    <!-- 2. Время и безель -->
+    <string id="s32">2. Стиль минут</string>
+    <string id="s33">Контурные</string>
+    <string id="s34">Залитые</string>
+    <string id="s35">2. Цвет фона</string>
+    <string id="s36">2. Цвет часов</string>
+    <string id="s37">2. Цвет минут</string>
+    <string id="s38">2. Цвет безеля</string>
+
+    <!-- 3. Цвета текста -->
+    <string id="s39">3. Круг: описания</string>
+    <string id="s40">3. Круг: показатели</string>
+    <string id="s41">3. Верх: описание</string>
+    <string id="s42">3. Верх: показатель</string>
+    <string id="s43">3. Низ: описание</string>
+    <string id="s44">3. Низ: показатель</string>
+
+    <!-- 4. Верхний бар -->
+    <string id="s45">4. Верхний бар: данные</string>
+    <string id="s46">4. Верхний бар: сегменты</string>
+    <string id="s47">4. Верхний бар: стиль</string>
+    <string id="s48">4. Верхний бар: цвет</string>
+
+    <!-- 5. Нижний бар -->
+    <string id="s49">5. Нижний бар: данные</string>
+    <string id="s50">5. Нижний бар: сегменты</string>
+    <string id="s51">5. Нижний бар: стиль</string>
+    <string id="s52">5. Нижний бар: цвет</string>
+    <string id="s53">5. Неактивные сегменты</string>
+
+    <string id="s54">Заполнение + стрелка</string>
+    <string id="s55">1 сегмент + стрелка</string>
+
+    <!-- 6. Поля данных -->
+    <string id="s63">6. Центр верх</string>
+    <string id="s64">6. Центр низ</string>
+    <string id="s65">6. Круг 10–12</string>
+    <string id="s66">6. Круг 12–2</string>
+    <string id="s67">6. Круг 2–4</string>
+    <string id="s68">6. Круг 4–6</string>
+    <string id="s69">6. Круг 6–8</string>
+    <string id="s70">6. Круг 8–10</string>
+
+    <!-- Градиенты -->
+    <string id="s71">Градиент: Красн → Зел</string>
+    <string id="s72">Градиент: Зел → Красн</string>
+    <string id="s73">Градиент: Красн → Фиол → Зел</string>
+    <string id="s74">Градиент: Радуга</string>
+
+    <!-- Цвета -->
+    <string id="s75">Чёрный</string>
+    <string id="s76">Тёмно-синий</string>
+    <string id="s77">Тёмно-серый</string>
+    <string id="s78">Белый</string>
+    <string id="s79">Серебристый</string>
+    <string id="s80">Красный</string>
+    <string id="s81">Малиновый</string>
+    <string id="s82">Оранжевый</string>
+    <string id="s83">Жёлтый</string>
+    <string id="s84">Лаймовый</string>
+    <string id="s85">Зелёный</string>
+    <string id="s86">Голубой</string>
+    <string id="s88">Синий</string>
+    <string id="s89">Фиолетовый</string>
+    <string id="s90">Розовый</string>
+
+    <!-- Поля данных -->
+    <string id="s94">Погода Макс/Мин</string>
+    <string id="s97">Влажность (OWM)</string>
+    <string id="s98">Ветер (OWM)</string>
+    <string id="s99">Солнце %</string>
+    <string id="s101">Высота</string>
+    <string id="s102">Шаги</string>
+    <string id="s106">Батарея дни</string>
+    <string id="s107">Калории</string>
+    <string id="s108">Дистанция</string>
+    <string id="s110">Стресс</string>
+    <string id="s112">Этажи</string>
+    <string id="s113">Давление</string>
+    <string id="s114">Восход / Закат</string>
+    <string id="s115">Пульс покоя</string>
+    <string id="s116">Уведомления</string>
+    <string id="s117">Тревога UA</string>
+    <string id="s118">Выкл</string>
+
+    <!-- Тревога UA -->
+    <string id="s119">Тревога UA: режим</string>
+    <string id="s120">Выкл</string>
+    <string id="s121">Деления безеля</string>
+    <string id="s122">Цвет минут</string>
+    <string id="s123">Безель + Минуты</string>
+    <string id="s124">Только поле данных</string>
+    <string id="s125">Тревога UA: город / область</string>
+    <string id="s126">Тревога UA: свой UID</string>
+    <string id="s127">Тревога UA: при отбое</string>
+    <string id="s128">Зелёный</string>
+    <string id="s129">Цвет темы</string>
+    <string id="s130">Тревога UA: тест / источник</string>
+    <string id="s131">Живые данные (5 мин)</string>
+    <string id="s132">Тест: Красный</string>
+    <string id="s133">Тест: Жёлтый</string>
+    <string id="s134">Тест: Отбой</string>
+    <string id="s135">Тревога UA: токен alerts.in.ua</string>
+    <string id="s136">Тревога UA: свой прокси URL</string>
+
+    <!-- Прогресс-бары -->
+    <string id="s197">Солнце / Батарея</string>
+    <string id="s200">Шаги %</string>
+    <string id="s202">Стресс</string>
+    <string id="s203">Калории</string>
+    <string id="s204">Выкл</string>
+</strings>

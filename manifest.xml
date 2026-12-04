@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <iq:manifest version="3" xmlns:iq="http://www.garmin.com/xml/connectiq">
-    <iq:application id="c9e2c498-0222-4da9-accb-ee127cb60e85" type="watchface" name="@Strings.AppName" entry="ApexRingApp" launcherIcon="@Drawables.LauncherIcon" minApiLevel="3.2.0" version="1.8.3">
+    <iq:application id="c9e2c498-0222-4da9-accb-ee127cb60e85" type="watchface" name="@Strings.AppName" entry="ApexRingApp" launcherIcon="@Drawables.LauncherIcon" minApiLevel="3.2.0" version="1.8.4">
         <iq:products>
             <!-- fenix 6 series -->
             <iq:product id="fenix6"/>
@@ -83,6 +83,7 @@
         <iq:languages>
             <iq:language>eng</iq:language>
             <iq:language>ukr</iq:language>
+            <iq:language>rus</iq:language>
         </iq:languages>
         <iq:barrels/>
     </iq:application>
