@@ -10,6 +10,15 @@
     <property id="OwmApiKey" type="string"></property>
     <property id="OwmInterval" type="number">30</property>
 
+    <!-- Тривога UA (Червоний / Жовтий / Відбій) -->
+    <property id="AlertMode" type="number">0</property>
+    <property id="AlertRegion" type="number">31</property>
+    <property id="AlertCustomUid" type="string"></property>
+    <property id="AlertClearStyle" type="number">0</property>
+    <property id="AlertPreview" type="number">0</property>
+    <property id="AlertApiToken" type="string"></property>
+    <property id="AlertProxyUrl" type="string"></property>
+
     <!-- Кольори: фон, час, безель -->
     <property id="MinuteStyle" type="number">0</property>
     <property id="BgColor" type="number">0</property>
