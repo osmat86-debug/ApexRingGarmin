@@ -27,9 +27,9 @@ class ApexRingApp extends Application.AppBase {
     function onBackgroundData(data as Application.PersistableType) as Void {
         if (data instanceof Dictionary) {
             var changed = false;
-            var ua = data["ua"];
-            if (ua instanceof String && ua.length() == 27) {
-                Storage.setValue("UaAlertStr", ua);
+            var uaChar = data["uaChar"];
+            if (uaChar instanceof String && uaChar.length() >= 1) {
+                Storage.setValue("UaAlertChar", uaChar);
                 var uaTs = data["uaTs"];
                 if (uaTs instanceof Number) {
                     Storage.setValue("UaAlertTs", uaTs);
@@ -41,7 +41,6 @@ class ApexRingApp extends Application.AppBase {
                 Storage.setValue("OwmData", owm);
                 changed = true;
             } else if (data["ts"] instanceof Number) {
-                // Backwards compatibility with direct OWM payload
                 Storage.setValue("OwmData", data);
                 changed = true;
             }
@@ -72,6 +71,24 @@ class ApexRingApp extends Application.AppBase {
         return false;
     }
 
+    private function resolveLocationUid() as Number {
+        var uid = 31; // Default: Kyiv City
+        try {
+            var custom = Application.Properties.getValue("AlertCustomUid");
+            if (custom instanceof String && custom.length() > 0) {
+                var parsed = custom.toNumber();
+                if (parsed != null && parsed > 0) {
+                    return parsed;
+                }
+            }
+            var reg = Application.Properties.getValue("AlertRegion");
+            if (reg instanceof Number && reg > 0) {
+                uid = reg;
+            }
+        } catch (e) {}
+        return uid;
+    }
+
     private function scheduleBgServices(forceQuick as Boolean) as Void {
         if (!(Toybox.System has :ServiceDelegate) || !(Toybox.Background has :registerForTemporalEvent)) {
             return;
@@ -79,7 +96,14 @@ class ApexRingApp extends Application.AppBase {
         var uaActive = isUaAlertActive();
         Storage.setValue("UaAlertActive", uaActive);
 
-        // Mirror optional alert API settings into Storage for SDK 3.2 background safety
+        var newUid = resolveLocationUid();
+        var oldUid = Storage.getValue("UaLocationUid");
+        if (!(oldUid instanceof Number) || oldUid != newUid) {
+            Storage.setValue("UaLocationUid", newUid);
+            // Clear cached alert status from previous city/region
+            Storage.deleteValue("UaAlertChar");
+        }
+
         var uaToken = "";
         var uaProxy = "";
         var owmKey = "";

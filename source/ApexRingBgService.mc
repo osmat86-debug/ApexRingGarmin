@@ -6,16 +6,18 @@ import Toybox.Lang;
 import Toybox.System;
 import Toybox.Time;
 
-// Lightweight background service for Ukraine Air Raid Alerts (27-char IoT string)
+// Lightweight background service for Ukraine Air Raid Alerts (v2 Red/Yellow/Clear by City/Oblast UID)
 // and OpenWeatherMap current weather requests.
 // Annotated (:background) so only this tiny class + ApexRingApp load in the 28KB background process.
 (:background)
 class ApexRingBgService extends System.ServiceDelegate {
 
-    const DEFAULT_UA_MIRROR = "https://alerts-api.dan.org.ua/iot/active_air_raid_alerts_by_oblast.json";
-    const OFFICIAL_UA_V2    = "https://api.alerts.in.ua/v2/iot/active_air_raid_alerts_by_oblast.json";
+    // Free token-less v2 levels mirror (returns "R" Red, "Y" Yellow, "P" Partial, "N" Clear — 3 bytes!)
+    const DEFAULT_UA_BASE  = "https://alerts-api.dan.org.ua/iot/active_air_alert_levels/";
+    // Official alerts.in.ua v2 endpoint (used automatically if user provides a personal token)
+    const OFFICIAL_UA_BASE = "https://api.alerts.in.ua/v2/iot/active_air_raid_alerts/";
 
-    private var _uaStr as String?;
+    private var _uaChar as String?;
     private var _uaTs as Number = 0;
 
     function initialize() {
@@ -23,32 +25,35 @@ class ApexRingBgService extends System.ServiceDelegate {
     }
 
     function onTemporalEvent() as Void {
-        _uaStr = null;
+        _uaChar = null;
         _uaTs = 0;
 
         var uaActive = Storage.getValue("UaAlertActive");
         if (uaActive instanceof Boolean && uaActive) {
-            fetchUaAlerts();
+            fetchUaAlert();
             return;
         }
         fetchOwmIfDue();
     }
 
-    private function fetchUaAlerts() as Void {
+    private function fetchUaAlert() as Void {
+        var uidVal = Storage.getValue("UaLocationUid");
+        var uid = (uidVal instanceof Number && uidVal > 0) ? uidVal : 31;
+
         var customUrl = Storage.getValue("UaProxyUrl");
         var token = Storage.getValue("UaApiToken");
 
-        var url = DEFAULT_UA_MIRROR;
-        var params = null as Dictionary?;
+        var url = DEFAULT_UA_BASE + uid.toString() + ".json";
+        var params = null as Dictionary<Object, Object>?;
 
         if (customUrl instanceof String && customUrl.length() > 8) {
             url = customUrl;
             if (token instanceof String && token.length() > 0) {
-                params = { "token" => token };
+                params = { "token" => token } as Dictionary<Object, Object>;
             }
         } else if (token instanceof String && token.length() > 0) {
-            url = OFFICIAL_UA_V2;
-            params = { "token" => token };
+            url = OFFICIAL_UA_BASE + uid.toString() + ".json";
+            params = { "token" => token } as Dictionary<Object, Object>;
         }
 
         var options = {
@@ -60,25 +65,21 @@ class ApexRingBgService extends System.ServiceDelegate {
 
     function onReceiveUa(responseCode as Number, data as Dictionary or String or Null) as Void {
         if (responseCode == 200 && data instanceof String) {
-            var cleaned = extractAlertString(data);
-            if (cleaned != null && cleaned.length() == 27) {
-                _uaStr = cleaned;
+            var ch = extractSingleAlertChar(data);
+            if (ch != null) {
+                _uaChar = ch;
                 _uaTs = Time.now().value();
             }
         }
         fetchOwmIfDue();
     }
 
-    private function extractAlertString(raw as String) as String? {
+    private function extractSingleAlertChar(raw as String) as String? {
         var chars = raw.toCharArray();
-        var out = "";
         for (var i = 0; i < chars.size(); i++) {
             var c = chars[i];
-            if (c == 'N' || c == 'A' || c == 'R' || c == 'Y' || c == 'P') {
-                out = out + c.toString();
-                if (out.length() == 27) {
-                    return out;
-                }
+            if (c == 'R' || c == 'A' || c == 'Y' || c == 'P' || c == 'N') {
+                return c.toString();
             }
         }
         return null;
@@ -166,9 +167,9 @@ class ApexRingBgService extends System.ServiceDelegate {
     }
 
     private function finishBg(owmRes as Dictionary<String, Numeric>?) as Void {
-        var payload = {} as Dictionary<String, Object>;
-        if (_uaStr != null) {
-            payload["ua"] = _uaStr as String;
+        var payload = {} as Dictionary<Application.PropertyKeyType, Application.PropertyValueType>;
+        if (_uaChar != null) {
+            payload["uaChar"] = _uaChar as String;
             payload["uaTs"] = _uaTs;
         }
         if (owmRes != null) {

@@ -83,34 +83,72 @@
 
     <setting propertyKey="@Properties.AlertRegion" title="@Strings.SetAlertRegion">
         <settingConfig type="list">
-            <listEntry value="9">@Strings.UaReg09</listEntry>
-            <listEntry value="10">@Strings.UaReg10</listEntry>
-            <listEntry value="13">@Strings.UaReg13</listEntry>
-            <listEntry value="21">@Strings.UaReg21</listEntry>
-            <listEntry value="15">@Strings.UaReg15</listEntry>
-            <listEntry value="3">@Strings.UaReg03</listEntry>
-            <listEntry value="7">@Strings.UaReg07</listEntry>
-            <listEntry value="4">@Strings.UaReg04</listEntry>
-            <listEntry value="12">@Strings.UaReg12</listEntry>
-            <listEntry value="14">@Strings.UaReg14</listEntry>
-            <listEntry value="22">@Strings.UaReg22</listEntry>
-            <listEntry value="16">@Strings.UaReg16</listEntry>
-            <listEntry value="19">@Strings.UaReg19</listEntry>
-            <listEntry value="26">@Strings.UaReg26</listEntry>
+            <!-- Найбільші міста (офіційні UID alerts.in.ua) -->
+            <listEntry value="31">@Strings.UaCityKyiv</listEntry>
+            <listEntry value="1293">@Strings.UaCityKharkiv</listEntry>
+            <listEntry value="964">@Strings.UaCityOdesa</listEntry>
+            <listEntry value="332">@Strings.UaCityDnipro</listEntry>
+            <listEntry value="564">@Strings.UaCityZaporizhzhia</listEntry>
+            <listEntry value="845">@Strings.UaCityLviv</listEntry>
+            <listEntry value="279">@Strings.UaCityKryvyiRih</listEntry>
+            <listEntry value="926">@Strings.UaCityMykolaiv</listEntry>
+            <listEntry value="1370">@Strings.UaCityKherson</listEntry>
+            <listEntry value="1060">@Strings.UaCityPoltava</listEntry>
+            <listEntry value="1187">@Strings.UaCitySumy</listEntry>
+            <listEntry value="1591">@Strings.UaCityChernihiv</listEntry>
+            <listEntry value="1473">@Strings.UaCityCherkasy</listEntry>
+            <listEntry value="155">@Strings.UaCityVinnytsia</listEntry>
+            <listEntry value="442">@Strings.UaCityZhytomyr</listEntry>
+            <listEntry value="1400">@Strings.UaCityKhmelnytskyi</listEntry>
+            <listEntry value="1133">@Strings.UaCityRivne</listEntry>
+            <listEntry value="225">@Strings.UaCityLutsk</listEntry>
+            <listEntry value="1241">@Strings.UaCityTernopil</listEntry>
+            <listEntry value="632">@Strings.UaCityIvanoFrankivsk</listEntry>
+            <listEntry value="500">@Strings.UaCityUzhhorod</listEntry>
+            <listEntry value="1542">@Strings.UaCityChernivtsi</listEntry>
+            <listEntry value="761">@Strings.UaCityKropyvnytskyi</listEntry>
+            <listEntry value="1088">@Strings.UaCityKremenchuk</listEntry>
+            <listEntry value="711">@Strings.UaCityBilaTserkva</listEntry>
+            <listEntry value="684">@Strings.UaCityBrovary</listEntry>
+            <listEntry value="706">@Strings.UaCityIrpin</listEntry>
+            <listEntry value="702">@Strings.UaCityBucha</listEntry>
+            <listEntry value="351">@Strings.UaCityNikopol</listEntry>
+            <listEntry value="289">@Strings.UaCityPavlohrad</listEntry>
+            <listEntry value="375">@Strings.UaCityKramatorsk</listEntry>
+            <listEntry value="381">@Strings.UaCitySloviansk</listEntry>
+            <listEntry value="1037">@Strings.UaCityIzmail</listEntry>
+            <listEntry value="30">@Strings.UaReg18</listEntry>
+            <!-- Області (офіційні UID alerts.in.ua) -->
+            <listEntry value="14">@Strings.UaReg10</listEntry>
+            <listEntry value="27">@Strings.UaReg13</listEntry>
+            <listEntry value="22">@Strings.UaReg21</listEntry>
+            <listEntry value="18">@Strings.UaReg15</listEntry>
+            <listEntry value="9">@Strings.UaReg03</listEntry>
+            <listEntry value="12">@Strings.UaReg07</listEntry>
+            <listEntry value="28">@Strings.UaReg04</listEntry>
+            <listEntry value="16">@Strings.UaReg12</listEntry>
+            <listEntry value="17">@Strings.UaReg14</listEntry>
+            <listEntry value="23">@Strings.UaReg22</listEntry>
+            <listEntry value="19">@Strings.UaReg16</listEntry>
+            <listEntry value="20">@Strings.UaReg19</listEntry>
+            <listEntry value="25">@Strings.UaReg26</listEntry>
             <listEntry value="24">@Strings.UaReg24</listEntry>
-            <listEntry value="11">@Strings.UaReg11</listEntry>
-            <listEntry value="2">@Strings.UaReg02</listEntry>
-            <listEntry value="5">@Strings.UaReg05</listEntry>
-            <listEntry value="23">@Strings.UaReg23</listEntry>
-            <listEntry value="20">@Strings.UaReg20</listEntry>
-            <listEntry value="17">@Strings.UaReg17</listEntry>
-            <listEntry value="1">@Strings.UaReg01</listEntry>
-            <listEntry value="8">@Strings.UaReg08</listEntry>
-            <listEntry value="6">@Strings.UaReg06</listEntry>
-            <listEntry value="25">@Strings.UaReg25</listEntry>
-            <listEntry value="0">@Strings.UaReg00</listEntry>
-            <listEntry value="18">@Strings.UaReg18</listEntry>
+            <listEntry value="15">@Strings.UaReg11</listEntry>
+            <listEntry value="4">@Strings.UaReg02</listEntry>
+            <listEntry value="10">@Strings.UaReg05</listEntry>
+            <listEntry value="3">@Strings.UaReg23</listEntry>
+            <listEntry value="21">@Strings.UaReg20</listEntry>
+            <listEntry value="5">@Strings.UaReg17</listEntry>
+            <listEntry value="8">@Strings.UaReg01</listEntry>
+            <listEntry value="13">@Strings.UaReg08</listEntry>
+            <listEntry value="11">@Strings.UaReg06</listEntry>
+            <listEntry value="26">@Strings.UaReg25</listEntry>
+            <listEntry value="29">@Strings.UaReg00</listEntry>
         </settingConfig>
+    </setting>
+
+    <setting propertyKey="@Properties.AlertCustomUid" title="@Strings.SetAlertCustomUid">
+        <settingConfig type="alphaNumeric"/>
     </setting>
 
     <setting propertyKey="@Properties.AlertClearStyle" title="@Strings.SetAlertClearStyle">

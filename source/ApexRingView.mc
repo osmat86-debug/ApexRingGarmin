@@ -164,8 +164,7 @@ class ApexRingView extends WatchUi.WatchFace {
         ] as Array<Number>;
 
         _alertMode = getPropNum("AlertMode", 0);
-        _alertRegion = getPropNum("AlertRegion", 9);
-        if (_alertRegion < 0 || _alertRegion >= 27) { _alertRegion = 9; }
+        _alertRegion = getPropNum("AlertRegion", 31);
         _alertClearStyle = getPropNum("AlertClearStyle", 0);
         _alertPreview = getPropNum("AlertPreview", 0);
     }
@@ -333,7 +332,7 @@ class ApexRingView extends WatchUi.WatchFace {
         }
         var min = clock.min;
 
-        var uaState = ApexRingData.getUaAlertState(_alertRegion, _alertPreview);
+        var uaState = ApexRingData.getUaAlertState(_alertPreview);
         var tickCol = (_alertMode == 1 || _alertMode == 3)
             ? ApexRingData.getUaAlertColor(uaState, _alertClearStyle, _tickColor)
             : _tickColor;

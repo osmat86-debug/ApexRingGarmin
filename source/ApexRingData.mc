@@ -169,25 +169,24 @@ module ApexRingData {
         } else if (id == 20) {
             return [isUk ? "ПОВІД" : "MSG", settings.notificationCount.toString()];
         } else if (id == 25) {
-            return getUaAlertPair(getUaAlertState(9, 0), isUk);
+            return getUaAlertPair(getUaAlertState(0), isUk);
         }
         return ["", ""];
     }
 
     // Returns UA alert state: 0=Unknown, 1=Clear (Відбій), 2=Yellow (Жовтий), 3=Red (Червоний)
-    function getUaAlertState(regionIdx as Number, previewMode as Number) as Number {
+    function getUaAlertState(previewMode as Number) as Number {
         if (previewMode == 1) { return 3; }
         if (previewMode == 2) { return 2; }
         if (previewMode == 3) { return 1; }
         try {
-            var s = Storage.getValue("UaAlertStr");
-            if (s instanceof String && s.length() == 27) {
-                var idx = (regionIdx >= 0 && regionIdx < 27) ? regionIdx : 9;
-                var ch = s.substring(idx, idx + 1);
-                if (ch != null) {
-                    if (ch.equals("R") || ch.equals("A")) { return 3; }
-                    if (ch.equals("Y") || ch.equals("P")) { return 2; }
-                    if (ch.equals("N")) { return 1; }
+            var ch = Storage.getValue("UaAlertChar");
+            if (ch instanceof String && ch.length() >= 1) {
+                var c0 = ch.substring(0, 1);
+                if (c0 != null) {
+                    if (c0.equals("R") || c0.equals("A")) { return 3; }
+                    if (c0.equals("Y") || c0.equals("P")) { return 2; }
+                    if (c0.equals("N")) { return 1; }
                 }
             }
         } catch (e) {}
