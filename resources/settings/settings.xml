@@ -70,6 +70,73 @@
         </settingConfig>
     </setting>
 
+    <!-- ==================== [1.6] ТРИВОГА UA (ЧЕРВОНИЙ / ЖОВТИЙ / ВІДБІЙ) ==================== -->
+    <setting propertyKey="@Properties.AlertMode" title="@Strings.SetAlertMode">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.AlertModeOff</listEntry>
+            <listEntry value="1">@Strings.AlertModeTicks</listEntry>
+            <listEntry value="2">@Strings.AlertModeMins</listEntry>
+            <listEntry value="3">@Strings.AlertModeBoth</listEntry>
+            <listEntry value="4">@Strings.AlertModeField</listEntry>
+        </settingConfig>
+    </setting>
+
+    <setting propertyKey="@Properties.AlertRegion" title="@Strings.SetAlertRegion">
+        <settingConfig type="list">
+            <listEntry value="9">@Strings.UaReg09</listEntry>
+            <listEntry value="10">@Strings.UaReg10</listEntry>
+            <listEntry value="13">@Strings.UaReg13</listEntry>
+            <listEntry value="21">@Strings.UaReg21</listEntry>
+            <listEntry value="15">@Strings.UaReg15</listEntry>
+            <listEntry value="3">@Strings.UaReg03</listEntry>
+            <listEntry value="7">@Strings.UaReg07</listEntry>
+            <listEntry value="4">@Strings.UaReg04</listEntry>
+            <listEntry value="12">@Strings.UaReg12</listEntry>
+            <listEntry value="14">@Strings.UaReg14</listEntry>
+            <listEntry value="22">@Strings.UaReg22</listEntry>
+            <listEntry value="16">@Strings.UaReg16</listEntry>
+            <listEntry value="19">@Strings.UaReg19</listEntry>
+            <listEntry value="26">@Strings.UaReg26</listEntry>
+            <listEntry value="24">@Strings.UaReg24</listEntry>
+            <listEntry value="11">@Strings.UaReg11</listEntry>
+            <listEntry value="2">@Strings.UaReg02</listEntry>
+            <listEntry value="5">@Strings.UaReg05</listEntry>
+            <listEntry value="23">@Strings.UaReg23</listEntry>
+            <listEntry value="20">@Strings.UaReg20</listEntry>
+            <listEntry value="17">@Strings.UaReg17</listEntry>
+            <listEntry value="1">@Strings.UaReg01</listEntry>
+            <listEntry value="8">@Strings.UaReg08</listEntry>
+            <listEntry value="6">@Strings.UaReg06</listEntry>
+            <listEntry value="25">@Strings.UaReg25</listEntry>
+            <listEntry value="0">@Strings.UaReg00</listEntry>
+            <listEntry value="18">@Strings.UaReg18</listEntry>
+        </settingConfig>
+    </setting>
+
+    <setting propertyKey="@Properties.AlertClearStyle" title="@Strings.SetAlertClearStyle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.AlertClearGreen</listEntry>
+            <listEntry value="1">@Strings.AlertClearTheme</listEntry>
+        </settingConfig>
+    </setting>
+
+    <setting propertyKey="@Properties.AlertPreview" title="@Strings.SetAlertPreview">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.AlertPrevLive</listEntry>
+            <listEntry value="1">@Strings.AlertPrevRed</listEntry>
+            <listEntry value="2">@Strings.AlertPrevYellow</listEntry>
+            <listEntry value="3">@Strings.AlertPrevClear</listEntry>
+        </settingConfig>
+    </setting>
+
+    <setting propertyKey="@Properties.AlertApiToken" title="@Strings.SetAlertApiToken">
+        <settingConfig type="alphaNumeric"/>
+    </setting>
+
+    <setting propertyKey="@Properties.AlertProxyUrl" title="@Strings.SetAlertProxyUrl">
+        <settingConfig type="alphaNumeric"/>
+    </setting>
+
     <!-- ==================== [2] ЧАС І БЕЗЕЛЬ ==================== -->
     <setting propertyKey="@Properties.MinuteStyle" title="@Strings.SetMinuteStyle">
         <settingConfig type="list">
@@ -365,6 +432,7 @@
             <listEntry value="18">@Strings.FldSun</listEntry>
             <listEntry value="19">@Strings.FldRhr</listEntry>
             <listEntry value="20">@Strings.FldNotif</listEntry>
+            <listEntry value="25">@Strings.FldUaAlert</listEntry>
             <listEntry value="21">@Strings.FldOff</listEntry>
         </settingConfig>
     </setting>
@@ -395,6 +463,7 @@
             <listEntry value="18">@Strings.FldSun</listEntry>
             <listEntry value="19">@Strings.FldRhr</listEntry>
             <listEntry value="20">@Strings.FldNotif</listEntry>
+            <listEntry value="25">@Strings.FldUaAlert</listEntry>
             <listEntry value="21">@Strings.FldOff</listEntry>
         </settingConfig>
     </setting>
@@ -425,6 +494,7 @@
             <listEntry value="18">@Strings.FldSun</listEntry>
             <listEntry value="19">@Strings.FldRhr</listEntry>
             <listEntry value="20">@Strings.FldNotif</listEntry>
+            <listEntry value="25">@Strings.FldUaAlert</listEntry>
             <listEntry value="21">@Strings.FldOff</listEntry>
         </settingConfig>
     </setting>
@@ -455,6 +525,7 @@
             <listEntry value="18">@Strings.FldSun</listEntry>
             <listEntry value="19">@Strings.FldRhr</listEntry>
             <listEntry value="20">@Strings.FldNotif</listEntry>
+            <listEntry value="25">@Strings.FldUaAlert</listEntry>
             <listEntry value="21">@Strings.FldOff</listEntry>
         </settingConfig>
     </setting>
@@ -485,6 +556,7 @@
             <listEntry value="18">@Strings.FldSun</listEntry>
             <listEntry value="19">@Strings.FldRhr</listEntry>
             <listEntry value="20">@Strings.FldNotif</listEntry>
+            <listEntry value="25">@Strings.FldUaAlert</listEntry>
             <listEntry value="21">@Strings.FldOff</listEntry>
         </settingConfig>
     </setting>
@@ -515,6 +587,7 @@
             <listEntry value="18">@Strings.FldSun</listEntry>
             <listEntry value="19">@Strings.FldRhr</listEntry>
             <listEntry value="20">@Strings.FldNotif</listEntry>
+            <listEntry value="25">@Strings.FldUaAlert</listEntry>
             <listEntry value="21">@Strings.FldOff</listEntry>
         </settingConfig>
     </setting>
@@ -545,6 +618,7 @@
             <listEntry value="18">@Strings.FldSun</listEntry>
             <listEntry value="19">@Strings.FldRhr</listEntry>
             <listEntry value="20">@Strings.FldNotif</listEntry>
+            <listEntry value="25">@Strings.FldUaAlert</listEntry>
             <listEntry value="21">@Strings.FldOff</listEntry>
         </settingConfig>
     </setting>
@@ -575,6 +649,7 @@
             <listEntry value="18">@Strings.FldSun</listEntry>
             <listEntry value="19">@Strings.FldRhr</listEntry>
             <listEntry value="20">@Strings.FldNotif</listEntry>
+            <listEntry value="25">@Strings.FldUaAlert</listEntry>
             <listEntry value="21">@Strings.FldOff</listEntry>
         </settingConfig>
     </setting>

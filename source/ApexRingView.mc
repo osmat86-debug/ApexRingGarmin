@@ -74,6 +74,12 @@ class ApexRingView extends WatchUi.WatchFace {
     private var _centerBot as Number = 7;
     private var _outerSlots as Array<Number> = [0, 1, 3, 4, 5, 6];
 
+    // Ukraine Air Raid Alert display options (Red / Yellow / Clear)
+    private var _alertMode as Number = 0;       // 0=Off, 1=Ticks, 2=Minutes, 3=Ticks+Minutes, 4=Field Only
+    private var _alertRegion as Number = 9;     // 0..26 (9=Kyiv City)
+    private var _alertClearStyle as Number = 0; // 0=Green on Clear, 1=Theme Color on Clear
+    private var _alertPreview as Number = 0;    // 0=Live, 1=Red, 2=Yellow, 3=Clear
+
     // 6 bezel tick angles (degrees: 90=12h, 30=2h, 330=4h, 270=6h, 210=8h, 150=10h)
     private const TICK_ANGLES = [90, 30, 330, 270, 210, 150];
 
@@ -156,6 +162,12 @@ class ApexRingView extends WatchUi.WatchFace {
             getPropNum("Outer5", 5),
             getPropNum("Outer6", 6)
         ] as Array<Number>;
+
+        _alertMode = getPropNum("AlertMode", 0);
+        _alertRegion = getPropNum("AlertRegion", 9);
+        if (_alertRegion < 0 || _alertRegion >= 27) { _alertRegion = 9; }
+        _alertClearStyle = getPropNum("AlertClearStyle", 0);
+        _alertPreview = getPropNum("AlertPreview", 0);
     }
 
     // 6 curated color themes (used when ColorTheme > 0)
@@ -321,13 +333,21 @@ class ApexRingView extends WatchUi.WatchFace {
         }
         var min = clock.min;
 
+        var uaState = ApexRingData.getUaAlertState(_alertRegion, _alertPreview);
+        var tickCol = (_alertMode == 1 || _alertMode == 3)
+            ? ApexRingData.getUaAlertColor(uaState, _alertClearStyle, _tickColor)
+            : _tickColor;
+        var minCol = (_alertMode == 2 || _alertMode == 3)
+            ? ApexRingData.getUaAlertColor(uaState, _alertClearStyle, _minuteColor)
+            : _minuteColor;
+
         // AMOLED Burn-In Safe Always-On Display
         if (!_awake && settings has :requiresBurnInProtection && settings.requiresBurnInProtection) {
             dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
             dc.clear();
             var shift = (min % 5) - 2;
             var aodHrCol = (_hourColor == 0x000000) ? Graphics.COLOR_WHITE : _hourColor;
-            var aodMinCol = (_minuteColor == 0x000000) ? Graphics.COLOR_RED : _minuteColor;
+            var aodMinCol = (minCol == 0x000000) ? Graphics.COLOR_RED : minCol;
             drawTimeDigits(dc, hour, min, _cx + shift, _cy + shift, aodHrCol, aodMinCol, Graphics.COLOR_BLACK, true);
             return;
         }
@@ -342,7 +362,7 @@ class ApexRingView extends WatchUi.WatchFace {
 
         // 1. Six precomputed polygon radial bezel ticks
         if (_tickPolys != null) {
-            dc.setColor(_tickColor, Graphics.COLOR_TRANSPARENT);
+            dc.setColor(tickCol, Graphics.COLOR_TRANSPARENT);
             var polys = _tickPolys as Array<Array<Graphics.Point2D> >;
             for (var t = 0; t < polys.size(); t++) {
                 dc.fillPolygon(polys[t]);
@@ -350,11 +370,16 @@ class ApexRingView extends WatchUi.WatchFace {
         }
 
         // 2. Six outer curved text fields (separate label/value colors & weights)
-        _curved.setStyle(_ringLabelColor, _ringValueColor, _descWeight, _valWeight);
         for (var i = 0; i < 6; i++) {
             var fId = _outerSlots[i] as Number;
             if (fId == 21) { continue; }
-            var pair = ApexRingData.getFieldPair(fId, act, stats, settings, _pressureUnit, isUk, _dateFormat);
+            var pair = (fId == 25)
+                ? ApexRingData.getUaAlertPair(uaState, isUk)
+                : ApexRingData.getFieldPair(fId, act, stats, settings, _pressureUnit, isUk, _dateFormat);
+            var valCol = (fId == 25)
+                ? ApexRingData.getUaAlertColor(uaState, _alertClearStyle, _ringValueColor)
+                : _ringValueColor;
+            _curved.setStyle(_ringLabelColor, valCol, _descWeight, _valWeight);
             var cfg = SECTOR_CFG[i] as Array<Number>;
             _curved.drawArcPair(
                 dc, pair[0] as String, pair[1] as String,
@@ -370,15 +395,15 @@ class ApexRingView extends WatchUi.WatchFace {
 
         // 4. Center Top data field (symmetrically centered between clock & top bar)
         if (_centerTop != 21) {
-            drawCenterField(dc, _centerTop, act, stats, settings, (_cy - _r * 0.46).toNumber(), true, isUk);
+            drawCenterField(dc, _centerTop, act, stats, settings, (_cy - _r * 0.46).toNumber(), true, isUk, uaState);
         }
 
         // 5. Giant Center Time (independent Hour & Minute colors)
-        drawTimeDigits(dc, hour, min, _cx, _cy, _hourColor, _minuteColor, _bgColor, false);
+        drawTimeDigits(dc, hour, min, _cx, _cy, _hourColor, minCol, _bgColor, false);
 
         // 6. Center Bottom data field (symmetrically centered between clock & bottom bar)
         if (_centerBot != 21) {
-            drawCenterField(dc, _centerBot, act, stats, settings, (_cy + _r * 0.46).toNumber(), false, isUk);
+            drawCenterField(dc, _centerBot, act, stats, settings, (_cy + _r * 0.46).toNumber(), false, isUk, uaState);
         }
     }
 
@@ -540,15 +565,21 @@ class ApexRingView extends WatchUi.WatchFace {
         settings as System.DeviceSettings,
         yCenter as Number,
         isTop as Boolean,
-        isUk as Boolean
+        isUk as Boolean,
+        uaState as Number
     ) as Void {
-        var pair = ApexRingData.getFieldPair(fieldId, act, stats, settings, _pressureUnit, isUk, _dateFormat);
+        var pair = (fieldId == 25)
+            ? ApexRingData.getUaAlertPair(uaState, isUk)
+            : ApexRingData.getFieldPair(fieldId, act, stats, settings, _pressureUnit, isUk, _dateFormat);
         var lbl = pair[0] as String;
         var val = pair[1] as String;
         if (lbl.length() == 0 && val.length() == 0) { return; }
 
         var lblCol = isTop ? _centerTopLabelColor : _centerBotLabelColor;
         var valCol = isTop ? _centerTopValueColor : _centerBotValueColor;
+        if (fieldId == 25) {
+            valCol = ApexRingData.getUaAlertColor(uaState, _alertClearStyle, valCol);
+        }
 
         // API 4.2+ devices: equal-height native VectorFonts with separate colors & weights
         if (_vCenterThin != null && _vCenterBold != null) {

@@ -138,7 +138,55 @@
     <string id="FldSun">Схід / Захід сонця</string>
     <string id="FldRhr">Пульс у спокої</string>
     <string id="FldNotif">Сповіщення</string>
+    <string id="FldUaAlert">Тривога UA (Червоний/Жовтий/Відбій)</string>
     <string id="FldOff">Вимкнено (приховати)</string>
+
+    <!-- [1.6] Тривога UA -->
+    <string id="SetAlertMode">[Тривога UA] Режим відображення</string>
+    <string id="AlertModeOff">Вимкнено</string>
+    <string id="AlertModeTicks">Поділки безеля (Червоний / Жовтий / Відбій)</string>
+    <string id="AlertModeMins">Колір хвилин (Червоний / Жовтий / Відбій)</string>
+    <string id="AlertModeBoth">Безель + Хвилини (Червоний / Жовтий / Відбій)</string>
+    <string id="AlertModeField">Лише текстове поле (у слоті даних)</string>
+    <string id="SetAlertRegion">[Тривога UA] Регіон України</string>
+    <string id="SetAlertClearStyle">[Тривога UA] Колір при відбої</string>
+    <string id="AlertClearGreen">Зелений (відбій)</string>
+    <string id="AlertClearTheme">Колір теми (фарбувати лише тривогу)</string>
+    <string id="SetAlertPreview">[Тривога UA] Джерело / Тест стану</string>
+    <string id="AlertPrevLive">Живі дані (API кожні 5 хв)</string>
+    <string id="AlertPrevRed">Тест: Червоний (тривога)</string>
+    <string id="AlertPrevYellow">Тест: Жовтий (загроза)</string>
+    <string id="AlertPrevClear">Тест: Відбій (зелений)</string>
+    <string id="SetAlertApiToken">[Тривога UA] Токен alerts.in.ua (необов'язково)</string>
+    <string id="SetAlertProxyUrl">[Тривога UA] Свій URL проксі (необов'язково)</string>
+
+    <string id="UaReg00">АР Крим</string>
+    <string id="UaReg01">Волинська область</string>
+    <string id="UaReg02">Вінницька область</string>
+    <string id="UaReg03">Дніпропетровська область</string>
+    <string id="UaReg04">Донецька область</string>
+    <string id="UaReg05">Житомирська область</string>
+    <string id="UaReg06">Закарпатська область</string>
+    <string id="UaReg07">Запорізька область</string>
+    <string id="UaReg08">Івано-Франківська область</string>
+    <string id="UaReg09">м. Київ</string>
+    <string id="UaReg10">Київська область</string>
+    <string id="UaReg11">Кіровоградська область</string>
+    <string id="UaReg12">Луганська область</string>
+    <string id="UaReg13">Львівська область</string>
+    <string id="UaReg14">Миколаївська область</string>
+    <string id="UaReg15">Одеська область</string>
+    <string id="UaReg16">Полтавська область</string>
+    <string id="UaReg17">Рівненська область</string>
+    <string id="UaReg18">м. Севастополь</string>
+    <string id="UaReg19">Сумська область</string>
+    <string id="UaReg20">Тернопільська область</string>
+    <string id="UaReg21">Харківська область</string>
+    <string id="UaReg22">Херсонська область</string>
+    <string id="UaReg23">Хмельницька область</string>
+    <string id="UaReg24">Черкаська область</string>
+    <string id="UaReg25">Чернівецька область</string>
+    <string id="UaReg26">Чернігівська область</string>
 
     <!-- Дані прогрес-барів -->
     <string id="GaugeSolarBat">Сонце / Батарея (Авто)</string>

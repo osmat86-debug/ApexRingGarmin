@@ -168,8 +168,46 @@ module ApexRingData {
             return [isUk ? "СПОК" : "RHR", getRestingHRText()];
         } else if (id == 20) {
             return [isUk ? "ПОВІД" : "MSG", settings.notificationCount.toString()];
+        } else if (id == 25) {
+            return getUaAlertPair(getUaAlertState(9, 0), isUk);
         }
         return ["", ""];
+    }
+
+    // Returns UA alert state: 0=Unknown, 1=Clear (Відбій), 2=Yellow (Жовтий), 3=Red (Червоний)
+    function getUaAlertState(regionIdx as Number, previewMode as Number) as Number {
+        if (previewMode == 1) { return 3; }
+        if (previewMode == 2) { return 2; }
+        if (previewMode == 3) { return 1; }
+        try {
+            var s = Storage.getValue("UaAlertStr");
+            if (s instanceof String && s.length() == 27) {
+                var idx = (regionIdx >= 0 && regionIdx < 27) ? regionIdx : 9;
+                var ch = s.substring(idx, idx + 1);
+                if (ch != null) {
+                    if (ch.equals("R") || ch.equals("A")) { return 3; }
+                    if (ch.equals("Y") || ch.equals("P")) { return 2; }
+                    if (ch.equals("N")) { return 1; }
+                }
+            }
+        } catch (e) {}
+        return 0;
+    }
+
+    // Maps UA alert state to MIP/AMOLED color (Red / Yellow / Green or theme fallback)
+    function getUaAlertColor(state as Number, clearStyle as Number, fallbackColor as Number) as Number {
+        if (state == 3) { return 0xFF0000; }
+        if (state == 2) { return 0xFFFF00; }
+        if (state == 1) { return (clearStyle == 0) ? 0x00FF00 : fallbackColor; }
+        return fallbackColor;
+    }
+
+    function getUaAlertPair(state as Number, isUk as Boolean) as Array<String> {
+        var lbl = isUk ? "ТРИВОГА" : "ALERT";
+        if (state == 3) { return [lbl, isUk ? "ЧЕРВОНИЙ" : "RED"]; }
+        if (state == 2) { return [lbl, isUk ? "ЖОВТИЙ" : "YELLOW"]; }
+        if (state == 1) { return [lbl, isUk ? "ВІДБІЙ" : "CLEAR"]; }
+        return [lbl, "--"];
     }
 
     function getFieldString(
