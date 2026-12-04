@@ -30,11 +30,18 @@ class ApexRingApp extends Application.AppBase {
             var uaChar = data["uaChar"];
             if (uaChar instanceof String && uaChar.length() >= 1) {
                 Storage.setValue("UaAlertChar", uaChar);
+                Storage.setValue("UaAlertErr", 0);
                 var uaTs = data["uaTs"];
                 if (uaTs instanceof Number) {
                     Storage.setValue("UaAlertTs", uaTs);
                 }
                 changed = true;
+            } else {
+                var uaErr = data["uaErr"];
+                if (uaErr instanceof Number && uaErr != 0) {
+                    Storage.setValue("UaAlertErr", uaErr);
+                    changed = true;
+                }
             }
             var owm = data["owm"];
             if (owm instanceof Dictionary) {
@@ -43,6 +50,12 @@ class ApexRingApp extends Application.AppBase {
             } else if (data["ts"] instanceof Number) {
                 Storage.setValue("OwmData", data);
                 changed = true;
+            }
+            // Ensure repeating 5-min schedule continues after a one-shot quick fetch
+            if (isUaAlertActive() && (Toybox.Background has :registerForTemporalEvent)) {
+                try {
+                    Background.registerForTemporalEvent(new Time.Duration(300));
+                } catch (e) {}
             }
             if (changed) {
                 WatchUi.requestUpdate();

@@ -206,6 +206,12 @@ module ApexRingData {
         if (state == 3) { return [lbl, isUk ? "ЧЕРВОНИЙ" : "RED"]; }
         if (state == 2) { return [lbl, isUk ? "ЖОВТИЙ" : "YELLOW"]; }
         if (state == 1) { return [lbl, isUk ? "ВІДБІЙ" : "CLEAR"]; }
+        try {
+            var err = Storage.getValue("UaAlertErr");
+            if (err instanceof Number && err != 0) {
+                return [lbl, "E" + err.toString()];
+            }
+        } catch (e) {}
         return [lbl, "--"];
     }
 
