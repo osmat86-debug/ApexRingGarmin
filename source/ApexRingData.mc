@@ -202,17 +202,15 @@ module ApexRingData {
     }
 
     function getUaAlertPair(state as Number, isUk as Boolean) as Array<String> {
-        var lbl = isUk ? "ТРИВОГА" : "ALERT";
-        if (state == 3) { return [lbl, isUk ? "ЧЕРВОНИЙ" : "RED"]; }
-        if (state == 2) { return [lbl, isUk ? "ЖОВТИЙ" : "YELLOW"]; }
-        if (state == 1) { return [lbl, isUk ? "ВІДБІЙ" : "CLEAR"]; }
+        if (state == 3 || state == 2) { return ["", isUk ? "ТРИВОГА" : "ALERT"]; }
+        if (state == 1) { return ["", isUk ? "ВІДБІЙ" : "CLEAR"]; }
         try {
             var err = Storage.getValue("UaAlertErr");
             if (err instanceof Number && err != 0) {
-                return [lbl, "E" + err.toString()];
+                return ["", "E" + err.toString()];
             }
         } catch (e) {}
-        return [lbl, "--"];
+        return ["", "--"];
     }
 
     function getFieldString(

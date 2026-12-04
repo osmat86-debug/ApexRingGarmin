@@ -376,7 +376,7 @@ class ApexRingView extends WatchUi.WatchFace {
                 ? ApexRingData.getUaAlertPair(uaState, isUk)
                 : ApexRingData.getFieldPair(fId, act, stats, settings, _pressureUnit, isUk, _dateFormat);
             var valCol = (fId == 25)
-                ? ApexRingData.getUaAlertColor(uaState, _alertClearStyle, _ringValueColor)
+                ? ApexRingData.getUaAlertColor(uaState, 0, _ringValueColor)
                 : _ringValueColor;
             _curved.setStyle(_ringLabelColor, valCol, _descWeight, _valWeight);
             var cfg = SECTOR_CFG[i] as Array<Number>;
@@ -577,7 +577,7 @@ class ApexRingView extends WatchUi.WatchFace {
         var lblCol = isTop ? _centerTopLabelColor : _centerBotLabelColor;
         var valCol = isTop ? _centerTopValueColor : _centerBotValueColor;
         if (fieldId == 25) {
-            valCol = ApexRingData.getUaAlertColor(uaState, _alertClearStyle, valCol);
+            valCol = ApexRingData.getUaAlertColor(uaState, 0, valCol);
         }
 
         // API 4.2+ devices: equal-height native VectorFonts with separate colors & weights
