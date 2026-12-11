@@ -26,30 +26,51 @@ class ApexRingApp extends Application.AppBase {
 
     function onBackgroundData(data as Application.PersistableType) as Void {
         if (data instanceof Dictionary) {
-            var changed = false;
+            var uiChanged = false;
+            var cacheChanged = false;
             var uaChar = data["uaChar"];
             if (uaChar instanceof String && uaChar.length() >= 1) {
-                Storage.setValue("UaAlertChar", uaChar);
-                Storage.setValue("UaAlertErr", 0);
+                var prevChar = Storage.getValue("UaAlertChar");
+                var prevErr = Storage.getValue("UaAlertErr");
+                if (!(prevChar instanceof String) || !prevChar.equals(uaChar)) {
+                    Storage.setValue("UaAlertChar", uaChar);
+                    uiChanged = true;
+                    cacheChanged = true;
+                }
+                if (prevErr instanceof Number && prevErr != 0) {
+                    Storage.setValue("UaAlertErr", 0);
+                    uiChanged = true;
+                    cacheChanged = true;
+                }
+                // Throttle timestamp Flash writes to once per 30 min (cuts Flash writes by 6x)
                 var uaTs = data["uaTs"];
                 if (uaTs instanceof Number) {
-                    Storage.setValue("UaAlertTs", uaTs);
+                    var prevTs = Storage.getValue("UaAlertTs");
+                    if (uiChanged || !(prevTs instanceof Number) || (uaTs - prevTs) >= 1800) {
+                        Storage.setValue("UaAlertTs", uaTs);
+                        cacheChanged = true;
+                    }
                 }
-                changed = true;
             } else {
                 var uaErr = data["uaErr"];
                 if (uaErr instanceof Number && uaErr != 0) {
-                    Storage.setValue("UaAlertErr", uaErr);
-                    changed = true;
+                    var prevErr = Storage.getValue("UaAlertErr");
+                    if (!(prevErr instanceof Number) || prevErr != uaErr) {
+                        Storage.setValue("UaAlertErr", uaErr);
+                        uiChanged = true;
+                        cacheChanged = true;
+                    }
                 }
             }
             var owm = data["owm"];
             if (owm instanceof Dictionary) {
                 Storage.setValue("OwmData", owm);
-                changed = true;
+                uiChanged = true;
+                cacheChanged = true;
             } else if (data["ts"] instanceof Number) {
                 Storage.setValue("OwmData", data);
-                changed = true;
+                uiChanged = true;
+                cacheChanged = true;
             }
             // Ensure repeating 5-min schedule continues after a one-shot quick fetch
             if (isUaAlertActive() && (Toybox.Background has :registerForTemporalEvent)) {
@@ -57,7 +78,10 @@ class ApexRingApp extends Application.AppBase {
                     Background.registerForTemporalEvent(new Time.Duration(300));
                 } catch (e) {}
             }
-            if (changed) {
+            if (cacheChanged && _view != null) {
+                _view.invalidateDataCache();
+            }
+            if (uiChanged) {
                 WatchUi.requestUpdate();
             }
         }

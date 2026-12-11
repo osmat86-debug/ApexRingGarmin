@@ -30,6 +30,13 @@ class ApexRingBgService extends System.ServiceDelegate {
     }
 
     function onTemporalEvent() as Void {
+        // Power optimization: bail out immediately if phone Bluetooth is not connected
+        var ds = System.getDeviceSettings();
+        if (ds has :phoneConnected && !ds.phoneConnected) {
+            Background.exit(null);
+            return;
+        }
+
         _uaChar = null;
         _uaTs = 0;
         _uaErr = 0;

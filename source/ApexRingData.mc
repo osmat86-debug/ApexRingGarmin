@@ -19,8 +19,46 @@ module ApexRingData {
     const MONTHS_UK = ["СІЧ","ЛЮТ","БЕР","КВІТ","ТРАВ","ЧЕРВ","ЛИП","СЕРП","ВЕР","ЖОВТ","ЛИСТ","ГРУД"];
     const DAYS_UK = ["НД","ПН","ВТ","СР","ЧТ","ПТ","СБ"];
 
-    // Saves latest known GPS/weather coordinates to Storage for the background OpenWeatherMap service
-    function updateSavedLocation() as Void {
+    // RAM cache for Flash Storage values (eliminates repeated Storage.getValue() Flash reads on every frame)
+    var _cacheLoaded as Boolean = false;
+    var _owmCache as Dictionary? = null;
+    var _uaCharCache as String? = null;
+    var _uaTsCache as Number = 0;
+    var _uaErrCache as Number = 0;
+    var _lastLocCheckTs as Number = 0;
+
+    function invalidateCache() as Void {
+        _cacheLoaded = false;
+    }
+
+    function ensureStorageCache() as Void {
+        if (_cacheLoaded) { return; }
+        _cacheLoaded = true;
+        _owmCache = null;
+        _uaCharCache = null;
+        _uaTsCache = 0;
+        _uaErrCache = 0;
+        try {
+            var owm = Storage.getValue("OwmData");
+            if (owm instanceof Dictionary) { _owmCache = owm; }
+            var ch = Storage.getValue("UaAlertChar");
+            if (ch instanceof String) { _uaCharCache = ch; }
+            var ts = Storage.getValue("UaAlertTs");
+            if (ts instanceof Number) { _uaTsCache = ts; }
+            var err = Storage.getValue("UaAlertErr");
+            if (err instanceof Number) { _uaErrCache = err; }
+        } catch (e) {}
+    }
+
+    // Throttled (once per 15 min) GPS/weather coordinate save for background OpenWeatherMap service
+    function updateSavedLocation(hasOwmKey as Boolean) as Void {
+        if (!hasOwmKey) { return; }
+        var nowTs = Time.now().value();
+        if (_lastLocCheckTs != 0 && (nowTs - _lastLocCheckTs) < 900) {
+            return;
+        }
+        _lastLocCheckTs = nowTs;
+
         var loc = null as Position.Location?;
         var ai = Activity.getActivityInfo();
         if (ai != null && ai.currentLocation != null) {
@@ -58,18 +96,13 @@ module ApexRingData {
     }
 
     function getFreshOwm() as Dictionary? {
-        try {
-            var d = Storage.getValue("OwmData");
-            if (d instanceof Dictionary) {
-                var ts = d["ts"];
-                if (ts instanceof Number) {
-                    // Valid for up to 3 hours (10800s)
-                    if (Time.now().value() - ts <= 10800) {
-                        return d;
-                    }
-                }
+        ensureStorageCache();
+        if (_owmCache != null) {
+            var ts = _owmCache["ts"];
+            if (ts instanceof Number && (Time.now().value() - ts <= 10800)) {
+                return _owmCache;
             }
-        } catch (e) {}
+        }
         return null;
     }
 
@@ -179,17 +212,16 @@ module ApexRingData {
         if (previewMode == 1) { return 3; }
         if (previewMode == 2) { return 2; }
         if (previewMode == 3) { return 1; }
-        try {
-            var ch = Storage.getValue("UaAlertChar");
-            if (ch instanceof String && ch.length() >= 1) {
-                var c0 = ch.substring(0, 1);
-                if (c0 != null) {
-                    if (c0.equals("R") || c0.equals("A")) { return 3; }
-                    if (c0.equals("Y") || c0.equals("P")) { return 2; }
-                    if (c0.equals("N")) { return 1; }
-                }
+        ensureStorageCache();
+        var ch = _uaCharCache;
+        if (ch != null && ch.length() >= 1) {
+            var c0 = ch.substring(0, 1);
+            if (c0 != null) {
+                if (c0.equals("R") || c0.equals("A")) { return 3; }
+                if (c0.equals("Y") || c0.equals("P")) { return 2; }
+                if (c0.equals("N")) { return 1; }
             }
-        } catch (e) {}
+        }
         return 0;
     }
 
@@ -204,12 +236,10 @@ module ApexRingData {
     function getUaAlertPair(state as Number, isUk as Boolean) as Array<String> {
         if (state == 3 || state == 2) { return ["", isUk ? "ТРИВОГА" : "ALERT"]; }
         if (state == 1) { return ["", isUk ? "ВІДБІЙ" : "CLEAR"]; }
-        try {
-            var err = Storage.getValue("UaAlertErr");
-            if (err instanceof Number && err != 0) {
-                return ["", "E" + err.toString()];
-            }
-        } catch (e) {}
+        ensureStorageCache();
+        if (_uaErrCache != 0) {
+            return ["", "E" + _uaErrCache.toString()];
+        }
         return ["", "--"];
     }
 

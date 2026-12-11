@@ -254,55 +254,63 @@ class ApexRingCurvedText {
         var curPen = -1;
         var curCol = -1;
 
+        // Incremental rotation: 2 trig calls per field instead of 2 per character!
+        var stepTheta = clockwise ? -dTheta : dTheta;
+        var startTheta = centerRad - ((n - 1) * 0.5) * stepTheta;
+        var cosT = Math.cos(startTheta);
+        var sinT = Math.sin(startTheta);
+        var cosStep = Math.cos(stepTheta);
+        var sinStep = Math.sin(stepTheta);
+
         for (var i = 0; i < n; i++) {
             var ch = chars[i];
             var segs = _strokes[ch];
-            if (segs == null || segs.size() == 0) { continue; }
+            if (segs != null && segs.size() > 0) {
+                var isVal = (i >= boldStart);
+                var wantPen = isVal ? valPen : lblPen;
+                var wantCol = isVal ? _valCol : _lblCol;
+                if (wantPen != curPen) {
+                    dc.setPenWidth(wantPen);
+                    curPen = wantPen;
+                }
+                if (wantCol != curCol) {
+                    dc.setColor(wantCol, Graphics.COLOR_TRANSPARENT);
+                    curCol = wantCol;
+                }
 
-            var isVal = (i >= boldStart);
-            var wantPen = isVal ? valPen : lblPen;
-            var wantCol = isVal ? _valCol : _lblCol;
-            if (wantPen != curPen) {
-                dc.setPenWidth(wantPen);
-                curPen = wantPen;
+                var tx = clockwise ? sinT : -sinT;
+                var ty = clockwise ? cosT : -cosT;
+                var ux = clockwise ? cosT : -cosT;
+                var uy = clockwise ? -sinT : sinT;
+
+                var bx = cx + radius * cosT;
+                var by = cy - radius * sinT;
+
+                for (var s = 0; s < segs.size(); s++) {
+                    var code = segs[s] as Number;
+                    var x0 = ((code >> 12) & 0xF) - 2.0;
+                    var y0 = 3.0 - ((code >> 8) & 0xF);
+                    var x1 = ((code >> 4) & 0xF) - 2.0;
+                    var y1 = 3.0 - (code & 0xF);
+
+                    var lx0 = (x0 / 4.0) * charW;
+                    var ly0 = (y0 / 6.0) * charH;
+                    var lx1 = (x1 / 4.0) * charW;
+                    var ly1 = (y1 / 6.0) * charH;
+
+                    dc.drawLine(
+                        (bx + lx0 * tx + ly0 * ux + 0.5).toNumber(),
+                        (by + lx0 * ty + ly0 * uy + 0.5).toNumber(),
+                        (bx + lx1 * tx + ly1 * ux + 0.5).toNumber(),
+                        (by + lx1 * ty + ly1 * uy + 0.5).toNumber()
+                    );
+                }
             }
-            if (wantCol != curCol) {
-                dc.setColor(wantCol, Graphics.COLOR_TRANSPARENT);
-                curCol = wantCol;
-            }
-
-            var offset = (i - (n - 1) / 2.0) * dTheta;
-            var theta = clockwise ? (centerRad - offset) : (centerRad + offset);
-            var cosT = Math.cos(theta);
-            var sinT = Math.sin(theta);
-
-            var tx = clockwise ? sinT : -sinT;
-            var ty = clockwise ? cosT : -cosT;
-            var ux = clockwise ? cosT : -cosT;
-            var uy = clockwise ? -sinT : sinT;
-
-            var bx = cx + radius * cosT;
-            var by = cy - radius * sinT;
-
-            for (var s = 0; s < segs.size(); s++) {
-                var code = segs[s] as Number;
-                var x0 = ((code >> 12) & 0xF) - 2.0;
-                var y0 = 3.0 - ((code >> 8) & 0xF);
-                var x1 = ((code >> 4) & 0xF) - 2.0;
-                var y1 = 3.0 - (code & 0xF);
-
-                var lx0 = (x0 / 4.0) * charW;
-                var ly0 = (y0 / 6.0) * charH;
-                var lx1 = (x1 / 4.0) * charW;
-                var ly1 = (y1 / 6.0) * charH;
-
-                dc.drawLine(
-                    (bx + lx0 * tx + ly0 * ux + 0.5).toNumber(),
-                    (by + lx0 * ty + ly0 * uy + 0.5).toNumber(),
-                    (bx + lx1 * tx + ly1 * ux + 0.5).toNumber(),
-                    (by + lx1 * ty + ly1 * uy + 0.5).toNumber()
-                );
-            }
+            // Advance (cosT, sinT) by stepTheta
+            var nextCos = cosT * cosStep - sinT * sinStep;
+            var nextSin = sinT * cosStep + cosT * sinStep;
+            cosT = nextCos;
+            sinT = nextSin;
         }
         dc.setPenWidth(1);
     }

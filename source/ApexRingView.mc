@@ -76,9 +76,18 @@ class ApexRingView extends WatchUi.WatchFace {
 
     // Ukraine Air Raid Alert display options (Red / Yellow / Clear)
     private var _alertMode as Number = 0;       // 0=Off, 1=Ticks, 2=Minutes, 3=Ticks+Minutes, 4=Field Only
-    private var _alertRegion as Number = 9;     // 0..26 (9=Kyiv City)
     private var _alertClearStyle as Number = 0; // 0=Green on Clear, 1=Theme Color on Clear
     private var _alertPreview as Number = 0;    // 0=Live, 1=Red, 2=Yellow, 3=Clear
+
+    // Power-optimization caches (avoid querying slow sensors every 1Hz frame)
+    private var _hasOwmKey as Boolean = false;
+    private var _hasLiveHr as Boolean = false;
+    private var _lastSlowMin as Number = -1;
+    private var _cachedOuterPairs as Array<Array<String> >?;
+    private var _cachedCenterTop as Array<String>?;
+    private var _cachedCenterBot as Array<String>?;
+    private var _cachedG1 as Float = -1.0;
+    private var _cachedG2 as Float = -1.0;
 
     // 6 bezel tick angles (degrees: 90=12h, 30=2h, 330=4h, 270=6h, 210=8h, 150=10h)
     private const TICK_ANGLES = [90, 30, 330, 270, 210, 150];
@@ -164,9 +173,27 @@ class ApexRingView extends WatchUi.WatchFace {
         ] as Array<Number>;
 
         _alertMode = getPropNum("AlertMode", 0);
-        _alertRegion = getPropNum("AlertRegion", 31);
         _alertClearStyle = getPropNum("AlertClearStyle", 0);
         _alertPreview = getPropNum("AlertPreview", 0);
+
+        _hasOwmKey = false;
+        try {
+            var key = Application.Properties.getValue("OwmApiKey");
+            if (key instanceof String && key.length() >= 8) {
+                _hasOwmKey = true;
+            }
+        } catch (e) {}
+
+        _hasLiveHr = (_centerTop == 4 || _centerBot == 4 || _gauge1 == 1 || _gauge2 == 1);
+        for (var j = 0; j < 6; j++) {
+            if ((_outerSlots[j] as Number) == 4) { _hasLiveHr = true; }
+        }
+        invalidateDataCache();
+    }
+
+    function invalidateDataCache() as Void {
+        ApexRingData.invalidateCache();
+        _lastSlowMin = -1;
     }
 
     // 6 curated color themes (used when ColorTheme > 0)
@@ -319,7 +346,8 @@ class ApexRingView extends WatchUi.WatchFace {
     }
 
     function onUpdate(dc as Graphics.Dc) as Void {
-        if (dc has :setAntiAlias) {
+        // Enable anti-aliasing only on high-res AMOLED screens (>= 360px); saves CPU on 64-color MIP watches
+        if (_w >= 360 && dc has :setAntiAlias) {
             dc.setAntiAlias(true);
         }
 
@@ -354,10 +382,62 @@ class ApexRingView extends WatchUi.WatchFace {
         dc.setColor(_hourColor, _bgColor);
         dc.clear();
 
-        var act = ActivityMonitor.getInfo();
-        var stats = System.getSystemStats();
-        var isUk = isUkrainian(settings);
-        ApexRingData.updateSavedLocation();
+        // Refresh slow sensor/weather/date metrics at most once per minute (or on settings/bg change);
+        // on intermediate 1Hz high-power frames only refresh live Heart Rate if configured.
+        var curMin = clock.hour * 60 + min;
+        var needFull = (curMin != _lastSlowMin || _cachedOuterPairs == null);
+        if (needFull || _hasLiveHr) {
+            var act = ActivityMonitor.getInfo();
+            var stats = System.getSystemStats();
+            var isUk = isUkrainian(settings);
+            if (needFull) {
+                ApexRingData.updateSavedLocation(_hasOwmKey);
+                var pairs = new Array<Array<String> >[6];
+                for (var i = 0; i < 6; i++) {
+                    var fId = _outerSlots[i] as Number;
+                    if (fId == 21) {
+                        pairs[i] = ["", ""];
+                    } else if (fId == 25) {
+                        pairs[i] = ApexRingData.getUaAlertPair(uaState, isUk);
+                    } else {
+                        pairs[i] = ApexRingData.getFieldPair(fId, act, stats, settings, _pressureUnit, isUk, _dateFormat);
+                    }
+                }
+                _cachedOuterPairs = pairs;
+                _cachedG1 = ApexRingData.getGaugeRatio(_gauge1, act, stats);
+                _cachedG2 = ApexRingData.getGaugeRatio(_gauge2, act, stats);
+                if (_centerTop == 21) {
+                    _cachedCenterTop = ["", ""];
+                } else if (_centerTop == 25) {
+                    _cachedCenterTop = ApexRingData.getUaAlertPair(uaState, isUk);
+                } else {
+                    _cachedCenterTop = ApexRingData.getFieldPair(_centerTop, act, stats, settings, _pressureUnit, isUk, _dateFormat);
+                }
+                if (_centerBot == 21) {
+                    _cachedCenterBot = ["", ""];
+                } else if (_centerBot == 25) {
+                    _cachedCenterBot = ApexRingData.getUaAlertPair(uaState, isUk);
+                } else {
+                    _cachedCenterBot = ApexRingData.getFieldPair(_centerBot, act, stats, settings, _pressureUnit, isUk, _dateFormat);
+                }
+                _lastSlowMin = curMin;
+            } else {
+                var pairs = _cachedOuterPairs as Array<Array<String> >;
+                for (var i = 0; i < 6; i++) {
+                    if ((_outerSlots[i] as Number) == 4) {
+                        pairs[i] = ApexRingData.getFieldPair(4, act, stats, settings, _pressureUnit, isUk, _dateFormat);
+                    }
+                }
+                if (_gauge1 == 1) { _cachedG1 = ApexRingData.getGaugeRatio(1, act, stats); }
+                if (_gauge2 == 1) { _cachedG2 = ApexRingData.getGaugeRatio(1, act, stats); }
+                if (_centerTop == 4) {
+                    _cachedCenterTop = ApexRingData.getFieldPair(4, act, stats, settings, _pressureUnit, isUk, _dateFormat);
+                }
+                if (_centerBot == 4) {
+                    _cachedCenterBot = ApexRingData.getFieldPair(4, act, stats, settings, _pressureUnit, isUk, _dateFormat);
+                }
+            }
+        }
 
         // 1. Six precomputed polygon radial bezel ticks
         if (_tickPolys != null) {
@@ -369,12 +449,11 @@ class ApexRingView extends WatchUi.WatchFace {
         }
 
         // 2. Six outer curved text fields (separate label/value colors & weights)
+        var outerPairs = _cachedOuterPairs as Array<Array<String> >;
         for (var i = 0; i < 6; i++) {
             var fId = _outerSlots[i] as Number;
             if (fId == 21) { continue; }
-            var pair = (fId == 25)
-                ? ApexRingData.getUaAlertPair(uaState, isUk)
-                : ApexRingData.getFieldPair(fId, act, stats, settings, _pressureUnit, isUk, _dateFormat);
+            var pair = outerPairs[i] as Array<String>;
             var valCol = (fId == 25)
                 ? ApexRingData.getUaAlertColor(uaState, 0, _ringValueColor)
                 : _ringValueColor;
@@ -387,22 +466,20 @@ class ApexRingView extends WatchUi.WatchFace {
         }
 
         // 3. Symmetric Top & Bottom Segmented Progress Bars (expanded 0.790*R radius)
-        var g1Ratio = ApexRingData.getGaugeRatio(_gauge1, act, stats);
-        var g2Ratio = ApexRingData.getGaugeRatio(_gauge2, act, stats);
-        drawProgressBar(dc, 162.0, 18.0, _topBarSegs, g1Ratio, _gauge1Color, _topBarStyle);
-        drawProgressBar(dc, 198.0, 342.0, _botBarSegs, g2Ratio, _gauge2Color, _botBarStyle);
+        drawProgressBar(dc, 162.0, 18.0, _topBarSegs, _cachedG1, _gauge1Color, _topBarStyle);
+        drawProgressBar(dc, 198.0, 342.0, _botBarSegs, _cachedG2, _gauge2Color, _botBarStyle);
 
         // 4. Center Top data field (symmetrically centered between clock & top bar)
-        if (_centerTop != 21) {
-            drawCenterField(dc, _centerTop, act, stats, settings, (_cy - _r * 0.46).toNumber(), true, isUk, uaState);
+        if (_centerTop != 21 && _cachedCenterTop != null) {
+            drawCenterField(dc, _centerTop, _cachedCenterTop as Array<String>, (_cy - _r * 0.46).toNumber(), true, uaState);
         }
 
         // 5. Giant Center Time (independent Hour & Minute colors)
         drawTimeDigits(dc, hour, min, _cx, _cy, _hourColor, minCol, _bgColor, false);
 
         // 6. Center Bottom data field (symmetrically centered between clock & bottom bar)
-        if (_centerBot != 21) {
-            drawCenterField(dc, _centerBot, act, stats, settings, (_cy + _r * 0.46).toNumber(), false, isUk, uaState);
+        if (_centerBot != 21 && _cachedCenterBot != null) {
+            drawCenterField(dc, _centerBot, _cachedCenterBot as Array<String>, (_cy + _r * 0.46).toNumber(), false, uaState);
         }
     }
 
@@ -544,6 +621,7 @@ class ApexRingView extends WatchUi.WatchFace {
 
         var hrSw = aodMode ? sw : 0;
         var minSw = (aodMode || _minuteStyle == 0) ? sw : 0;
+        ApexRingDigits.resetSlotCursor();
         if (showH1) {
             ApexRingDigits.drawDigit(dc, h1, x, y, dw, dh, hourCol, bgCol, hrSw);
             x += dw + gSmall;
@@ -559,17 +637,11 @@ class ApexRingView extends WatchUi.WatchFace {
     private function drawCenterField(
         dc as Graphics.Dc,
         fieldId as Number,
-        act as ActivityMonitor.Info,
-        stats as System.Stats,
-        settings as System.DeviceSettings,
+        pair as Array<String>,
         yCenter as Number,
         isTop as Boolean,
-        isUk as Boolean,
         uaState as Number
     ) as Void {
-        var pair = (fieldId == 25)
-            ? ApexRingData.getUaAlertPair(uaState, isUk)
-            : ApexRingData.getFieldPair(fieldId, act, stats, settings, _pressureUnit, isUk, _dateFormat);
         var lbl = pair[0] as String;
         var val = pair[1] as String;
         if (lbl.length() == 0 && val.length() == 0) { return; }

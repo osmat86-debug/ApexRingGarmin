@@ -7,6 +7,15 @@ import Toybox.Math;
 // using exact normal-offset inset polygons (no drawLine/fillCircle join artifacts).
 module ApexRingDigits {
 
+    // 4-slot polygon cache (eliminates ~70 Math.sqrt + array allocations per frame when time hasn't changed)
+    // Each entry: [keyString, outerP2D, insetOuterP2D, h1P2D, h1OutP2D, h2P2D, h2OutP2D]
+    var _polyCache as Array<Array<Object?>?> = [null, null, null, null] as Array<Array<Object?>?>;
+    var _nextSlot as Number = 0;
+
+    function resetSlotCursor() as Void {
+        _nextSlot = 0;
+    }
+
     // strokeW <= 0 draws SOLID digit; strokeW > 0 draws OUTLINED (hollow) digit
     function drawDigit(
         dc as Graphics.Dc,
@@ -19,51 +28,78 @@ module ApexRingDigits {
         bgColor as Number,
         strokeW as Number
     ) as Void {
+        var slot = _nextSlot;
+        _nextSlot = (slot + 1) & 3;
+
         if (digit == 0) {
             drawZero(dc, x, y, w, h, color, bgColor, strokeW);
             return;
         }
 
-        var outer = getOuterPoly(digit);
-        if (outer == null) { return; }
+        // Fast integer signature key (no String allocation!)
+        var sig = (((digit * 512 + x) * 512 + y) * 32 + strokeW);
+        var cached = _polyCache[slot];
+        if (cached == null || (cached[0] as Number) != sig) {
+            var outer = getOuterPoly(digit);
+            if (outer == null) { return; }
+            var hole1 = getHole1Poly(digit);
+            var hole2 = getHole2Poly(digit);
+            var outerPts = scalePolyF(outer, x, y, w, h);
+            var outerP2D = toPoint2D(outerPts);
+            var insetOuterP2D = null as Array<Graphics.Point2D>?;
+            var h1P2D = null as Array<Graphics.Point2D>?;
+            var h1OutP2D = null as Array<Graphics.Point2D>?;
+            var h2P2D = null as Array<Graphics.Point2D>?;
+            var h2OutP2D = null as Array<Graphics.Point2D>?;
 
-        var hole1 = getHole1Poly(digit);
-        var hole2 = getHole2Poly(digit);
-
-        var outerPts = scalePolyF(outer, x, y, w, h);
+            if (strokeW > 0) {
+                var swF = strokeW.toFloat();
+                insetOuterP2D = toPoint2D(insetPoly(outerPts, swF));
+                if (hole1 != null) {
+                    var h1 = scalePolyF(hole1, x, y, w, h);
+                    h1OutP2D = toPoint2D(insetPoly(h1, -swF));
+                    h1P2D = toPoint2D(h1);
+                }
+                if (hole2 != null) {
+                    var h2 = scalePolyF(hole2, x, y, w, h);
+                    h2OutP2D = toPoint2D(insetPoly(h2, -swF));
+                    h2P2D = toPoint2D(h2);
+                }
+            } else {
+                if (hole1 != null) { h1P2D = toPoint2D(scalePolyF(hole1, x, y, w, h)); }
+                if (hole2 != null) { h2P2D = toPoint2D(scalePolyF(hole2, x, y, w, h)); }
+            }
+            cached = [sig, outerP2D, insetOuterP2D, h1P2D, h1OutP2D, h2P2D, h2OutP2D] as Array<Object?>;
+            _polyCache[slot] = cached;
+        }
 
         if (strokeW <= 0) {
             dc.setColor(color, Graphics.COLOR_TRANSPARENT);
-            dc.fillPolygon(toPoint2D(outerPts));
-            if (hole1 != null) {
+            dc.fillPolygon(cached[1] as Array<Graphics.Point2D>);
+            if (cached[3] != null) {
                 dc.setColor(bgColor, Graphics.COLOR_TRANSPARENT);
-                dc.fillPolygon(toPoint2D(scalePolyF(hole1, x, y, w, h)));
+                dc.fillPolygon(cached[3] as Array<Graphics.Point2D>);
             }
-            if (hole2 != null) {
+            if (cached[5] != null) {
                 dc.setColor(bgColor, Graphics.COLOR_TRANSPARENT);
-                dc.fillPolygon(toPoint2D(scalePolyF(hole2, x, y, w, h)));
+                dc.fillPolygon(cached[5] as Array<Graphics.Point2D>);
             }
         } else {
-            var swF = strokeW.toFloat();
-            // Outer silhouette filled in color, then exact inset silhouette punched in bgColor
             dc.setColor(color, Graphics.COLOR_TRANSPARENT);
-            dc.fillPolygon(toPoint2D(outerPts));
+            dc.fillPolygon(cached[1] as Array<Graphics.Point2D>);
             dc.setColor(bgColor, Graphics.COLOR_TRANSPARENT);
-            dc.fillPolygon(toPoint2D(insetPoly(outerPts, swF)));
-
-            if (hole1 != null) {
-                var h1 = scalePolyF(hole1, x, y, w, h);
+            dc.fillPolygon(cached[2] as Array<Graphics.Point2D>);
+            if (cached[4] != null && cached[3] != null) {
                 dc.setColor(color, Graphics.COLOR_TRANSPARENT);
-                dc.fillPolygon(toPoint2D(insetPoly(h1, -swF)));
+                dc.fillPolygon(cached[4] as Array<Graphics.Point2D>);
                 dc.setColor(bgColor, Graphics.COLOR_TRANSPARENT);
-                dc.fillPolygon(toPoint2D(h1));
+                dc.fillPolygon(cached[3] as Array<Graphics.Point2D>);
             }
-            if (hole2 != null) {
-                var h2 = scalePolyF(hole2, x, y, w, h);
+            if (cached[6] != null && cached[5] != null) {
                 dc.setColor(color, Graphics.COLOR_TRANSPARENT);
-                dc.fillPolygon(toPoint2D(insetPoly(h2, -swF)));
+                dc.fillPolygon(cached[6] as Array<Graphics.Point2D>);
                 dc.setColor(bgColor, Graphics.COLOR_TRANSPARENT);
-                dc.fillPolygon(toPoint2D(h2));
+                dc.fillPolygon(cached[5] as Array<Graphics.Point2D>);
             }
         }
     }
